@@ -1,6 +1,5 @@
 # cleopatra-conversational-web-app
 Group project: an interactive conversational web app about Cleopatra.
-# Cleopatra Conversational Web App
 
 ## Project Overview
 This project is a group-developed interactive web application that allows users to have conversations with Cleopatra. The application will use accurate historical information to create an engaging and educational experience.

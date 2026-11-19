@@ -6,7 +6,7 @@ This project is a group-developed interactive web application that allows users 
 
 ## Technologies
 - Frontend: React
-- Backend: Node.js and Express
+- Backend: Express
 - Data: JSON
 
 ## Team Workflow

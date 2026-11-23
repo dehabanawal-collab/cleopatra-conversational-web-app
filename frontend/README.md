@@ -1,16 +1,24 @@
-# React + Vite
+# cleopatra-conversational-web-app
+Group project: an interactive conversational web app about Cleopatra.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Project Overview
+This project is a group-developed interactive web application that allows users to have conversations with Cleopatra. The application will use accurate historical information to create an engaging and educational experience.
 
-Currently, two official plugins are available:
+## Technologies
+- Frontend: React
+- Backend: Express
+- Data: JSON
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Team Workflow
+- Use GitHub Issues to organise tasks and track progress.
+- Create separate branches when working on features.
+- Make regular commits with clear messages.
+- Submit pull requests when changes are ready.
+- Review each other's code before merging changes into the main branch.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Project Goals
+- Research Cleopatra's life and historical background.
+- Design an interactive and responsive user interface.
+- Develop the conversation system and its response paths.
+- Test the application and fix problems.
+- Document the development process and individual contributions.

@@ -1,0 +1,132 @@
+/* allow the app to fill the screen */
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+/* Remove default browser spacing */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Main welcome page */
+.welcome-page {
+  min-height: 100vh;
+  width: 100%;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(35, 20, 12, 0.35),
+      rgba(35, 20, 12, 0.15)
+    ),
+    url("/images/cleopatra-background.png");
+
+  background-color: #b99a6a;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Overlay covers the full screen */
+.welcome-overlay {
+  width: 100%;
+  min-height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 30px;
+}
+
+/* Text area */
+.welcome-content {
+  max-width: 750px;
+  text-align: center;
+  color: #fff4d8;
+
+/* Move the text away from  cleopatra's face */
+  transform: translateX(100px);
+}
+
+/* Small heading above the title */
+.welcome-subtitle {
+  color: #e3c17e;
+  letter-spacing: 4px;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+/* Main title */
+.welcome-content h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(38px, 7vw, 75px);
+  font-weight: normal;
+  line-height: 1.2;
+  margin-bottom: 25px;
+}
+
+/* Highlight Cleopatra's name */
+.welcome-content h1 span {
+  display: block;
+  color: #e6bd70;
+  letter-spacing: 5px;
+}
+
+/* Description below the title */
+.welcome-description {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  line-height: 1.7;
+  max-width: 550px;
+  margin: 0 auto 35px;
+}
+
+/* Begin Adventure button */
+.begin-button {
+  background-color: #741f25;
+  color: #f8e6bd;
+  border: 2px solid #d6ad62;
+  padding: 16px 35px;
+  font-size: 16px;
+  font-family: Georgia, serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+/* Button hover effect */
+.begin-button:hover {
+  background-color: #9b3035;
+  transform: translateY(-3px);
+}
+
+/* Arrow spacing */
+.begin-button span {
+  margin-left: 12px;
+}
+
+/* Adapt the page for smaller screens */
+@media (max-width: 600px) {
+  .welcome-subtitle {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .welcome-description {
+    font-size: 16px;
+  }
+
+  .begin-button {
+    padding: 14px 25px;
+  }
+}

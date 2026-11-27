@@ -15,7 +15,7 @@ function Welcome({ onStart }) {
 
           {/* Small decorative heading */}
           <p className="welcome-subtitle">
-            AN INTERACTIVE HISTORICAL EXPERIENCE
+            Ajourney through time 
           </p>
 
           {/* Main title */}
@@ -25,8 +25,8 @@ function Welcome({ onStart }) {
 
           {/* Short description */}
           <p className="welcome-description">
-            Discover my story, explore ancient Egypt,
-            ask questions and test your knowledge.
+            Travel back to ancient Egypt, meet Cleopatra,
+            discover her story and explore the world of her time.
           </p>
 
           {/* Button takes the user to the next screen */}

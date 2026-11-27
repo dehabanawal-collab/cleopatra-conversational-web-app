@@ -15,6 +15,22 @@ body,
   box-sizing: border-box;
 }
 
+/* Shared Cleopatra theme */
+:root {
+  --egypt-burgundy: #741f25;
+  --egypt-burgundy-hover: #9b3035;
+
+  --egypt-gold: #b58a45;
+  --egypt-gold-light: #d6ad62;
+
+  --egypt-parchment: #f4e2be;
+  --egypt-input-background: #fff8e9;
+
+  --egypt-text: #442b1b;
+  --egypt-cream-text: #f8e6bd;
+
+  --egypt-font: Georgia, serif;
+}
 /* Main welcome page */
 .welcome-page {
   min-height: 100vh;

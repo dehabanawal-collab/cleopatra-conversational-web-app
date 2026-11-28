@@ -14,7 +14,7 @@ function App() {
   const [currentPage, setCurrentPage] = useState("welcome");
 
 {/* stores the visitor name */}
-  const[visitorName, setVisitorName]= useState("");
+  const[name, setVisitorName]= useState("");
 
 
   {/* Display the welcome page first */}
@@ -30,10 +30,11 @@ function App() {
   if (currentPage === "introduction") {
     return(
       <Introduction
-        name ={visitorName}
-        OnNameChange={setVisitorName}
         onBack={() => setCurrentPage("welcome")}
-        onContinue={() => setCurrentPage("chatbot")}
+        onContinue={(visitorName) => {
+          setVisitorName(visitorName);
+          setCurrentPage("chatbot");
+        }}
       />
     );
   }
@@ -41,7 +42,7 @@ function App() {
     {/* Temporary screen until we build the main experience */}
   return (
     <Chatbot
-      name={visitorName}
+      userName={name}
       onBack={() => setCurrentPage("introduction")}
     />
   );

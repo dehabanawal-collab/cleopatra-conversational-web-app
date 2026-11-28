@@ -1,3 +1,7 @@
+/* Make sizing easier to control */
+* {
+    box-sizing: border-box;
+}
 
 /* allow the app to fill the screen */
 html,
@@ -7,7 +11,14 @@ body,
   min-height: 100%;
   margin: 0;
 }
-
+/* Prevent unwanted horizontal scrolling */
+body {
+    overflow-x: hidden;
+}
+/* Make images fit their containers */
+img {
+    max-width: 100%;
+}
 /* Remove default browser spacing */
 * {
   margin: 0;
@@ -75,9 +86,10 @@ body,
 
 /* Small heading above the title */
 .welcome-subtitle {
-  color: #e3c17e;
+  color: #741f25;
   letter-spacing: 4px;
   font-size: 13px;
+  font-weight: bold;
   margin-bottom: 25px;
 }
 
@@ -93,7 +105,7 @@ body,
 /* Highlight Cleopatra's name */
 .welcome-content h1 span {
   display: block;
-  color: #e6bd70;
+  color: #741f25;
   letter-spacing: 5px;
 }
 
@@ -130,14 +142,6 @@ body,
   margin-left: 12px;
 }
 
-  .welcome-description {
-    font-size: 16px;
-  }
-
-  .begin-button {
-    padding: 14px 25px;
-  }
-
 
 /*INTRODUCTION PAGE*/
 
@@ -151,7 +155,7 @@ body,
       rgba(35, 20, 12, 0.12),
       rgba(35, 20, 12, 0.12)
     ),
-    url("/images/Cleopatra-museum.png");
+    url("/images/Travel-to-Cleo.png");
 
   background-size: cover;
   background-position: center;
@@ -183,8 +187,8 @@ body,
 /* Page heading */
 .introduction-header {
   position: absolute;
-  top: 30px;
-  right: 8%;
+  top: 10px;
+  right: 40%;
 
   color: #f5dfad;
   font-family: Georgia, serif;
@@ -194,26 +198,95 @@ body,
 
 /* Introduction panel */
 .introduction-panel {
-  width: 100%;
-  max-width: 520px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  width: 80%;
+  max-width: 500px;
 
   background: rgba(244, 226, 190, 0.96);
-  border: 3px solid #b58a45;
+  border: 2px solid var(--egypt-gold);
+  border-radius: 12px;
 
-  padding: 40px;
+  padding: 30px;
   text-align: center;
-  color: #442b1b;
+  color:var(--egypt-text);
 
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
 }
 
 /* Panel heading */
 .introduction-panel h2 {
   font-family: Georgia, serif;
-  font-size: 32px;
+  font-size: 28px;
   color: #741f25;
   margin-bottom: 25px;
 }
+
+/* Welcome page - mobile layout */
+@media (max-width: 600px) {
+
+  .welcome-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    background-position: center;
+  }
+
+  .welcome-overlay {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    padding: 20px;
+  }
+
+  .welcome-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    transform: none;
+    text-align: center;
+  }
+
+  .welcome-subtitle {
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+  }
+
+  .welcome-content h1 {
+    font-size: 32px;
+    line-height: 1.2;
+    margin-bottom: 18px;
+  }
+
+  .welcome-content h1 span {
+    letter-spacing: 2px;
+  }
+
+  .welcome-description {
+    width: 100%;
+    max-width: 100%;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    margin: 0 auto 25px;
+  }
+
+  .begin-button {
+    max-width: 100%;
+    padding: 13px 20px;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .begin-button span {
+    margin-left: 6px;
+  }
+}
+
 
 /* Cleopatra's message */
 .cleopatra-message {
@@ -266,17 +339,27 @@ body,
 }
 
 /* Mobile layout */
-@media (max-width: 700px) {
+@media (max-width: 600px) {
   .introduction-page {
     justify-content: center;
     padding: 100px 20px 30px;
   }
 
   .introduction-panel {
-    padding: 25px 20px;
+        width: 90%;
+        max-width: 100%;
+        padding: 18px 15px;
+        top: 55%;
+        left: 50%;
+        transform: translate(-50%, -50%);
   }
 
   .introduction-panel h2 {
-    font-size: 26px;
+    font-size:22px;
+    line-height: 1.2;
+    white-space: normal;
   }
+  .introduction-header {
+    display: none;
+}
 }

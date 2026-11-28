@@ -17,7 +17,7 @@ function Chatbot({ onBack, userName }) {
             setMessages([
                 {
                     sender: "cleo",
-                    text: `Welcome to my kingdom, ${userName || "traveller"}.
+                    text: `Welcome to my kingdom, ${userName || "Time Traveller"}.
                     What would you like to know about me?`
                 }
             ]);
@@ -92,7 +92,7 @@ function Chatbot({ onBack, userName }) {
 
             {/* Chatroom heading */}
             <header className="chatbot-header">
-                <h1>Chatroom</h1>
+                <h1> 𓋹 CHATROOM 𓋹 </h1>
             </header>
 
             {/* Privacy notice */}
@@ -111,7 +111,10 @@ function Chatbot({ onBack, userName }) {
 
                         {message.sender === "cleo" && (
                             <span className="chat-avatar">
-                                🪷
+                                <img 
+                                    src="/images/Cleopatra-Avatar.png"
+                                    alt="Cleopatra"
+                                />
                             </span>
                         )}
 
@@ -125,9 +128,12 @@ function Chatbot({ onBack, userName }) {
                 {isTyping && (
                     <div className="chat-message cleo">
 
-                        <span className="chat-avatar">
-                            🪷
-                        </span>
+                            <span className="chat-avatar">
+                                <img 
+                                    src="/images/Cleopatra-Avatar.png"
+                                    alt="Cleopatra"
+                                />
+                            </span>
 
                         <div className="chat-message-bubble typing-bubble">
                             <span className="typing-text">

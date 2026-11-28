@@ -15,7 +15,7 @@ function Welcome({ onStart }) {
 
           {/* Small decorative heading */}
           <p className="welcome-subtitle">
-            Ajourney through time 
+            A journey through time 
           </p>
 
           {/* Main title */}

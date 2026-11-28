@@ -10,7 +10,12 @@ function Introduction({onContinue, onBack}) {
     function handleContinue(event) {
         event.preventDefault();
 
-        onContinue(name.trim());
+        const visitorName = name.trim();
+        if (visitorName=="") {
+            return;
+        }
+
+        onContinue(visitorName);
     }
 
     return (
@@ -29,7 +34,7 @@ function Introduction({onContinue, onBack}) {
           {/* Intro panel */}
           <section className= "introduction-panel">
             
-            <h2>Cleopatra</h2>
+            <h2>The Gates of Ancient Egypt</h2>
             
             <div className="cleopatra-message">
                 
@@ -38,17 +43,18 @@ function Introduction({onContinue, onBack}) {
                     </p>
 
                 <p>
-                    I am cleopatra, Queen Of egypt. I imagine 
-                    you have travelled through time and arrived in my Kingdom.  
+                    The sands of time have carried you to Ancient Egypt, 
+                    during the reign of Queen Cleopatra.  
                 </p>
 
                 <p>
-                    Come closer, and allow me to tell you about my kingdom,
-                    my ambitions and the people who shaped my destiny.
+                   You have arrived in a mysterious temple, far from your own time. 
+                   The world around you is unfamiliar, 
+                   filled with ancient secrets waiting to be discovered.
                 </p>
 
                 <p>
-                    Are you ready to discover my story? 
+                    Are you ready to meet Cleopatra? 
                 </p>
             </div>
 
@@ -57,10 +63,12 @@ function Introduction({onContinue, onBack}) {
                 <input 
                     className="name-input"
                     type="text"
-                    placeholder="Enter your name...."
+                    placeholder="Enter your name time traveller...."
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     maxLength={20}
+                    // make the name required
+                    required
                 />
 
                 {/* The continue button to move to the next page */}
@@ -79,4 +87,3 @@ function Introduction({onContinue, onBack}) {
 }
 
 export default Introduction;
-

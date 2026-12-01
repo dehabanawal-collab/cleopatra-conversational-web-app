@@ -42,8 +42,8 @@ function Chatbot({ onBack, userName }) {
 
 
 
-    // Send the user's message
-    function handleSend(event) {
+    // Send the user's message to the backend 
+    async function handleSend(event) {
         event.preventDefault();
 
         const question = input.trim();
@@ -52,7 +52,7 @@ function Chatbot({ onBack, userName }) {
             return;
         }
 
-        // Add the user's message
+        // Add the user's message to the conversation 
         setMessages((previousMessages) => [
             ...previousMessages,
             {
@@ -64,19 +64,57 @@ function Chatbot({ onBack, userName }) {
         setInput("");
         setIsTyping(true);
 
-        // Temporary reply for testing the typing animation
-        // We will connect the real conversation logic later
-        setTimeout(() => {
+        // send the question to the express backend 
+        try {
+            const response = await fetch (
+                "http://localhost:4000/api/chat",
+                {    
+
+                    method: "POST",
+                    headers:{
+                        "content-Type":"application/json"
+                },
+                body: JSON.stringify({
+                    message:question
+                })
+            }
+
+        );
+
+               // Check if the request was successful
+            if (!response.ok) {
+                throw new Error("The server could not answer.");
+            }
+
+            // Receive Cleopatra's answer
+            const data = await response.json();
+            // Make Cleopatra appear to think before answering
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            // Add Cleopatra's answer to the conversation
             setMessages((previousMessages) => [
                 ...previousMessages,
                 {
                     sender: "cleo",
-                    text: "That is an interesting question. Let me tell you more about my world."
+                    text: data.answer
                 }
             ]);
 
+        } catch (error) {
+            // Show an error if the backend is not available
+            setMessages((previousMessages) => [
+                ...previousMessages,
+                {
+                    sender: "cleo",
+                    text: "The connection to my kingdom has been lost. Please try again in a moment."
+                }
+            ]);
+
+            console.error("Chat error:", error);
+
+        } finally {
+            // Stop the typing animation
             setIsTyping(false);
-        }, 1800);
+        }
     }
 
     return (

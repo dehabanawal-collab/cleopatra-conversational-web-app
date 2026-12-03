@@ -125,7 +125,7 @@ function Chatbot({ onBack, userName }) {
                 className="chat-back-button"
                 onClick={onBack}
             >
-                ← Back
+                ← Leave the Room
             </button>
 
             {/* Chatroom heading */}

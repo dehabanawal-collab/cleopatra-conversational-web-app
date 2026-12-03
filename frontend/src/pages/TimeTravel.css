@@ -1,0 +1,112 @@
+
+/* Time-travel page */
+.time-travel-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    background: #241714;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 25px;
+    box-sizing: border-box;
+}
+
+/* Wide desktop video frame */
+.time-travel-frame {
+    position: relative;
+
+    width: 100%;
+    max-width: 1500px;
+
+    aspect-ratio: 16 / 9;
+    max-height: 90vh;
+
+    overflow: hidden;
+
+    background: #241714;
+
+    border: 2px solid var(--egypt-gold);
+
+    box-shadow:
+        0 0 20px rgba(181, 138, 69, 0.25),
+        0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Video */
+.time-travel-video {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+}
+
+/* Skip button */
+.time-travel-skip {
+    position: absolute;
+    bottom: 25px;
+    right: 30px;
+
+    padding: 12px 28px;
+
+    background: var(--egypt-burgundy);
+    color: var(--egypt-cream-text);
+
+    border: 2px solid var(--egypt-gold-light);
+
+    font-family: var(--egypt-font);
+    font-size: 16px;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.time-travel-skip:hover {
+    background: var(--egypt-burgundy-hover);
+    transform: translateY(-3px);
+}
+
+
+/* Mobile layout - preserve original video proportions */
+@media (max-width: 600px) {
+
+    .time-travel-page {
+        padding: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    .time-travel-frame {
+        width: auto;
+        height: 100vh;
+        height: 100dvh;
+
+        max-width: 100%;
+        max-height: 100%;
+
+        aspect-ratio: 580 / 960;
+
+        border: none;
+        box-shadow: none;
+    }
+
+    .time-travel-video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .time-travel-skip {
+        bottom: 25px;
+        right: 18px;
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+}
+

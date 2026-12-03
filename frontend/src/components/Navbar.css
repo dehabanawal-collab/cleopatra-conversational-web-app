@@ -1,0 +1,85 @@
+
+/* Main navigation bar */
+.navbar {
+    width: 100%;
+    min-height: 75px;
+
+    background: #2d1b18;
+    border-bottom: 2px solid var(--egypt-gold);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 15px 4%;
+    gap: 20px;
+    box-sizing: border-box;
+}
+
+/* Cleopatra logo */
+.navbar-logo {
+    color: var(--egypt-gold-light);
+    font-family: var(--egypt-font);
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    white-space: nowrap;
+}
+
+/* Navigation links */
+.navbar-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+}
+
+/* Navigation buttons */
+.navbar-link {
+    background: transparent;
+    border: none;
+
+    color: var(--egypt-cream-text);
+    font-family: var(--egypt-font);
+    font-size: 14px;
+
+    white-space: nowrap;
+    cursor: pointer;
+    padding: 10px 5px;
+
+    transition: 0.3s ease;
+}
+
+.navbar-link:hover {
+    color: var(--egypt-gold-light);
+}
+
+.navbar-link.active {
+    color: var(--egypt-gold-light);
+    border-bottom: 2px solid var(--egypt-gold-light);
+}
+
+/* Mobile navigation */
+@media (max-width: 800px) {
+    .navbar {
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 10px;
+    }
+
+    .navbar-logo {
+        font-size: 21px;
+    }
+
+    .navbar-links {
+        width: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        gap: 18px;
+        padding: 3px 5px 8px;
+    }
+
+    .navbar-link {
+        font-size: 13px;
+    }
+}

@@ -34,27 +34,32 @@ function Introduction({onContinue, onBack}) {
           {/* Intro panel */}
           <section className= "introduction-panel">
             
-            <h2>The Gates of Ancient Egypt</h2>
+            <h2>Step Into History</h2>
             
             <div className="cleopatra-message">
                 
                 <p>
                     Welcome, <strong>{name.trim() || "Time Traveller"}</strong>
-                    </p>
-
-                <p>
-                    The sands of time have carried you to Ancient Egypt, 
-                    during the reign of Queen Cleopatra.  
                 </p>
 
                 <p>
-                   You have arrived in a mysterious temple, far from your own time. 
-                   The world around you is unfamiliar, 
-                   filled with ancient secrets waiting to be discovered.
+                    The sands of time have brought you to my kingdom,
+                    Ancient Egypt, during my reign as Queen.
                 </p>
 
                 <p>
-                    Are you ready to meet Cleopatra? 
+                    You are no longer just a visitor from another time.
+                    You are about to become part of my story..  
+                </p>
+
+                <p>
+                    Explore my world, uncover the secrets of my reign,
+                    discover the people who shaped my life and learn
+                    about the history of my kingdom.
+                </p>
+
+                <p>
+                    But first, tell me... what shall I call you? 
                 </p>
             </div>
 
@@ -76,7 +81,7 @@ function Introduction({onContinue, onBack}) {
                     type="submit" 
                     className="continue-button"
                 >
-                    Let's begin → 
+                    Enter My Kingdom →
                 </button>
             </form>
             

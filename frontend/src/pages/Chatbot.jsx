@@ -11,6 +11,47 @@ function Chatbot({ onBack, userName }) {
     const [isTyping, setIsTyping] = useState(true);
     const chatConversationRef = useRef(null);
 
+
+    // Add cleopatra's mood based on the intent of the user's question
+    function getCleopatraMood(intent) {
+        const moods = {
+            happy: [
+                "greeting",
+                "how_are_you",
+                "compliment",
+                "thanks",
+                "achievements"
+            ],
+            romantic: [
+                "caesar",
+                "antony",
+                "love",
+                "romance"
+            ],
+            angry: [
+                "octavian",
+                "actium",
+                "betrayal",
+                "enemies",
+                "insult"
+            ],
+            sad: [
+                "death",
+                "caesar_death",
+                "tomb",
+                "loss"
+            ]
+        };
+
+        for (const [mood, intents] of Object.entries(moods)) {
+            if (intents.includes(intent)) {
+                return mood;
+            }
+        }
+
+        return "happy";
+    }
+
     // Show Cleopatra's welcome message after a short delay
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -88,6 +129,7 @@ function Chatbot({ onBack, userName }) {
 
             // Receive Cleopatra's answer
             const data = await response.json();
+            console.log("Cleopatra response:", data);
             // Make Cleopatra appear to think before answering
             await new Promise((resolve) => setTimeout(resolve, 1500));
             // Add Cleopatra's answer to the conversation
@@ -95,7 +137,8 @@ function Chatbot({ onBack, userName }) {
                 ...previousMessages,
                 {
                     sender: "cleo",
-                    text: data.answer
+                    text: data.answer,
+                    mood: getCleopatraMood(data.intent)
                 }
             ]);
 

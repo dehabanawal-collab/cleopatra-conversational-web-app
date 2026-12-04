@@ -20,7 +20,7 @@
     position: relative;
 
     width: 100%;
-    max-width: 1500px;
+    max-width: 1600px;
 
     aspect-ratio: 16 / 9;
     max-height: 90vh;
@@ -43,7 +43,7 @@
 
     display: block;
 
-    object-fit: cover;
+    object-fit: contain;
 }
 
 /* Skip button */

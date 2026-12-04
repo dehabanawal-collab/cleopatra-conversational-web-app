@@ -1,203 +1,295 @@
-/* Cleopatra chatbot: reads cleopatra.json and matches questions to answers. */
-(function (root) {
-  "use strict";
+/* Cleopatra chatbot: matches questions using the JSON knowledge base. */
 
-  function createBot(data) {
-    const rules = data.responseRules;
-    const stop = new Set(data.stopWords);
+export function createBot(data) {
+    const rules = data.responseRules || {};
+    const stop = new Set(data.stopWords || []);
+    const synonyms = data.synonyms || {};
+
     let lastIntent = null;
     const lastAnswer = {};
 
-    // lower-case, strip punctuation, apply synonyms
+    // Clean the question and replace words using the JSON synonyms.
     function normalise(text) {
-      return text.toLowerCase()
-        .replace(/['’]s\b/g, "")
-        .replace(/[^a-z0-9\s]/g, " ")
-        .split(/\s+/).filter(Boolean)
-        .map(w => (Object.hasOwn(data.synonyms, w) ? data.synonyms[w] : w))
-        .join(" ");
+        return String(text || "")
+            .toLowerCase()
+            .replace(/['’]s\b/g, "")
+            .replace(/[^a-z0-9\s]/g, " ")
+            .split(/\s+/)
+            .filter(Boolean)
+            .map(word => Object.hasOwn(synonyms, word) ? synonyms[word] : word)
+            .join(" ");
     }
 
-    // meaningful words only; if none are left (e.g. "who are you"), keep them all
+    // Remove less important words before comparing questions.
     function tokens(clean) {
-      const all = clean.split(" ").filter(Boolean);
-      const useful = all.filter(w => !stop.has(w));
-      return useful.length ? useful : all;
+        const all = clean.split(" ").filter(Boolean);
+        const useful = all.filter(word => !stop.has(word));
+
+        return useful.length ? useful : all;
     }
 
-    // Levenshtein edit distance, used to forgive typos
+    // Calculate how many edits are needed to change one word into another.
     function distance(a, b) {
-      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-      for (let i = 1; i <= a.length; i++) {
-        const row = [i];
-        for (let j = 1; j <= b.length; j++) {
-          row[j] = Math.min(prev[j] + 1, row[j - 1] + 1,
-                            prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        let previous = Array.from(
+            { length: b.length + 1 },
+            (_, index) => index
+        );
+
+        for (let i = 1; i <= a.length; i++) {
+            const current = [i];
+
+            for (let j = 1; j <= b.length; j++) {
+                current[j] = Math.min(
+                    previous[j] + 1,
+                    current[j - 1] + 1,
+                    previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+                );
+            }
+
+            previous = current;
         }
-        prev = row;
-      }
-      return prev[b.length];
+
+        return previous[b.length];
     }
 
+    // Allow small spelling mistakes and simple plural differences.
     function sameWord(a, b) {
-      if (a === b || a + "s" === b || b + "s" === a) return true;
-      const shortest = Math.min(a.length, b.length);
-      if (shortest < 5) return false;
-      return distance(a, b) <= (shortest >= 8 ? 2 : 1);
+        if (a === b || a + "s" === b || b + "s" === a) {
+            return true;
+        }
+
+        const shortest = Math.min(a.length, b.length);
+
+        if (shortest < 5) {
+            return false;
+        }
+
+        return distance(a, b) <= (shortest >= 8 ? 2 : 1);
     }
 
-    const hasPhrase = (clean, phrase) => ` ${clean} `.includes(` ${phrase} `);
+    function hasPhrase(clean, phrase) {
+        return ` ${clean} `.includes(` ${phrase} `);
+    }
 
-    // Dice similarity between two word lists (0 to 1)
+    // Compare two lists of words and return a similarity score.
     function similarity(a, b) {
-      const unused = [...b];
-      let hits = 0;
-      for (const word of a) {
-        const i = unused.findIndex(other => sameWord(word, other));
-        if (i !== -1) { hits++; unused.splice(i, 1); }
-      }
-      return (2 * hits) / (a.length + b.length);
+        const unused = [...b];
+        let hits = 0;
+
+        for (const word of a) {
+            const index = unused.findIndex(other => sameWord(word, other));
+
+            if (index !== -1) {
+                hits++;
+                unused.splice(index, 1);
+            }
+        }
+
+        return (2 * hits) / (a.length + b.length);
     }
 
+    // Check how many keywords match the user's question.
     function keywordScore(clean, words, keywords) {
-      let total = 0;
-      for (const keyword of keywords) {
-        const k = normalise(keyword);
-        if (k.includes(" ")) {
-          if (hasPhrase(clean, k)) total += 1.5;      // phrases are stronger evidence
-        } else if (words.some(w => sameWord(w, k))) {
-          total += 1;
+        let total = 0;
+
+        for (const keyword of keywords || []) {
+            const cleanKeyword = normalise(keyword);
+
+            if (cleanKeyword.includes(" ")) {
+                if (hasPhrase(clean, cleanKeyword)) {
+                    total += 1.5;
+                }
+            } else if (words.some(word => sameWord(word, cleanKeyword))) {
+                total += 1;
+            }
         }
-      }
-      return Math.min(total / 1.5, 1);
+
+        return Math.min(total / 1.5, 1);
     }
 
-    // score every intent, best first
+    // Rank all JSON intents from the best match to the weakest match.
     function rank(question) {
-      const clean = normalise(question);
-      const words = tokens(clean);
-      return data.intents.map(intent => {
-        let example = 0, exact = false;
-        for (const sample of intent.examples) {
-          const s = normalise(sample);
-          if (s === clean) exact = true;
-          example = Math.max(example, similarity(words, tokens(s)));
-        }
-        const keyword = keywordScore(clean, words, intent.keywords);
-        // either signal can be enough; both together score highest
-        const combined = rules.weights.example * example + rules.weights.keyword * keyword;
-        const score = exact ? 2 : Math.max(combined, 0.8 * example, 0.7 * keyword) + 0.1 * combined;
-        return { intent, score };
-      }).sort((a, b) => b.score - a.score);
+        const clean = normalise(question);
+        const words = tokens(clean);
+
+        return (data.intents || []).map(intent => {
+            let exampleScore = 0;
+            let exact = false;
+
+            for (const sample of intent.examples || []) {
+                const cleanSample = normalise(sample);
+
+                if (cleanSample === clean) {
+                    exact = true;
+                }
+
+                exampleScore = Math.max(
+                    exampleScore,
+                    similarity(words, tokens(cleanSample))
+                );
+            }
+
+            const keywords = keywordScore(
+                clean,
+                words,
+                intent.keywords || []
+            );
+
+            const weights = rules.weights || {
+                example: 0.65,
+                keyword: 0.35
+            };
+
+            const combined =
+                (weights.example ?? 0.65) * exampleScore +
+                (weights.keyword ?? 0.35) * keywords;
+
+            const score = exact
+                ? 2
+                : Math.max(
+                    combined,
+                    0.8 * exampleScore,
+                    0.7 * keywords
+                ) + 0.1 * combined;
+
+            return { intent, score };
+        }).sort((a, b) => b.score - a.score);
     }
 
+    // Select an answer and avoid repeating the previous answer when possible.
     function pick(list, key) {
-      let options = list;
-      if (rules.avoidRepeatingAnswers && list.length > 1) {
-        options = list.filter(item => item !== lastAnswer[key]);
-      }
-      const choice = options[Math.floor(Math.random() * options.length)];
-      lastAnswer[key] = choice;
-      return choice;
+        if (!Array.isArray(list) || list.length === 0) {
+            return null;
+        }
+
+        let options = list;
+
+        if (rules.avoidRepeatingAnswers && list.length > 1) {
+            options = list.filter(item => item !== lastAnswer[key]);
+        }
+
+        const choice = options[
+            Math.floor(Math.random() * options.length)
+        ];
+
+        lastAnswer[key] = choice;
+
+        return choice;
     }
 
+    // Find Cleopatra's response to the user's question.
     function reply(input) {
-      const result = (text, intent = null, score = 0) => ({ text, intent, score });
-      const raw = String(input || "").trim();
-      const clean = normalise(raw);
-      if (!clean) return result(rules.emptyInput);
+        const result = (text, intent = null, score = 0) => ({
+            text: text || "I have no answer for that question. Ask me about my life or my kingdom.",
+            intent,
+            score
+        });
 
-      // 1. special rules (safety first), checked before the length limit
-      const special = [...rules.specialRules].sort((a, b) => a.priority - b.priority);
-      for (const rule of special) {
-        const match = rule.patterns.find(p => hasPhrase(clean, normalise(p)));
-        if (match) {
-          lastIntent = null;
-          return result(rule.response.replace("{match}", match), rule.id, 1);
+        const raw = String(input || "").trim();
+        const clean = normalise(raw);
+
+        if (!clean) {
+            return result(rules.emptyInput || "Please enter a question.");
         }
-      }
-      if (raw.length > rules.maxInputLength) return result(rules.tooLong);
 
-      // 2. follow-up such as "tell me more"
-      if (rules.followUpPhrases.some(p => normalise(p) === clean)) {
-        if (!lastIntent) return result(rules.noTopic);
-        const extra = lastIntent.more;
-        const id = lastIntent.id;
-        lastIntent = { id };                           // each extra fact is told once
-        return result(extra || rules.noMore, id, 1);
-      }
+        // Check special rules before matching normal questions.
+        const specialRules = [...(rules.specialRules || [])]
+            .sort((a, b) => a.priority - b.priority);
 
-      // 3. match against the knowledge base
-      const [best, second] = rank(raw);
-      if (best.score < rules.minScore) return result(pick(rules.fallback, "fallback"));
-      if (second.score >= rules.minScore && best.score - second.score < rules.ambiguityMargin) {
-        lastIntent = null;
-        return result(rules.clarify.replace("{a}", best.intent.topic)
-                                   .replace("{b}", second.intent.topic), "clarify", best.score);
-      }
+        for (const rule of specialRules) {
+            const match = (rule.patterns || []).find(pattern =>
+                hasPhrase(clean, normalise(pattern))
+            );
 
-      lastIntent = best.intent;
-      let text = pick(best.intent.answers, best.intent.id);
-      const style = data.personality;
-      const smallTalk = ["greeting", "how_are_you", "compliment", "insult", "help", "thanks", "goodbye", "death"];
-      if (!smallTalk.includes(best.intent.id) && Math.random() < style.flourishChance) {
-        text = pick(style.flourishes, "flourish") + " " + text;
-      }
-      return result(text, best.intent.id, best.score);
+            if (match) {
+                lastIntent = null;
+
+                return result(
+                    (rule.response || "").replace("{match}", match),
+                    rule.id,
+                    1
+                );
+            }
+        }
+
+        if (raw.length > (rules.maxInputLength ?? 300)) {
+            return result(rules.tooLong || "Please ask me a shorter question.");
+        }
+
+        // Handle follow-up questions such as "tell me more".
+        const followUpPhrases = rules.followUpPhrases || [];
+
+        if (followUpPhrases.some(phrase => normalise(phrase) === clean)) {
+            if (!lastIntent) {
+                return result(rules.noTopic || "Please name a subject first.");
+            }
+
+            const extra = lastIntent.more;
+            const id = lastIntent.id;
+
+            lastIntent = { id };
+
+            return result(extra || rules.noMore || "I have told you what I can about that.", id, 1);
+        }
+
+        // Match the question against the JSON intents.
+        const ranked = rank(raw);
+        const best = ranked[0];
+        const second = ranked[1];
+
+        if (!best || best.score < (rules.minScore ?? 0.2)) {
+            lastIntent = null;
+
+            return result(
+                pick(rules.fallback, "fallback") ||
+                "That is beyond my royal knowledge. Ask me about my life, my reign or Egypt."
+            );
+        }
+
+        // Ask the user to clarify if two topics have similar scores.
+        if (
+            second &&
+            second.score >= (rules.minScore ?? 0.2) &&
+            best.score - second.score < (rules.ambiguityMargin ?? 0.05)
+        ) {
+            lastIntent = null;
+
+            const clarification = (rules.clarify || "Do you ask about {a} or {b}?")
+                .replace("{a}", best.intent.topic || best.intent.id)
+                .replace("{b}", second.intent.topic || second.intent.id);
+
+            return result(clarification, "clarify", best.score);
+        }
+
+        // Save the matched intent for possible follow-up questions.
+        lastIntent = best.intent;
+
+        let answer = pick(best.intent.answers, best.intent.id);
+
+        // Add a personality flourish to some answers.
+        const style = data.personality || {};
+        const smallTalk = [
+            "greeting",
+            "how_are_you",
+            "compliment",
+            "insult",
+            "help",
+            "thanks",
+            "goodbye",
+            "death"
+        ];
+
+        if (
+            !smallTalk.includes(best.intent.id) &&
+            Array.isArray(style.flourishes) &&
+            style.flourishes.length > 0 &&
+            Math.random() < (style.flourishChance || 0)
+        ) {
+            answer = `${pick(style.flourishes, "flourish")} ${answer || ""}`.trim();
+        }
+
+        return result(answer, best.intent.id, best.score);
     }
 
     return { reply, rank };
-  }
-
-  // ---- Browser chat interface ----
-  function startChat() {
-    const $ = id => document.getElementById(id);
-    let bot = null;
-
-    function addMessage(who, text) {
-      const p = document.createElement("p");
-      p.className = who;
-      p.textContent = text;                            // textContent prevents HTML injection
-      $("log").appendChild(p);
-      $("log").scrollTop = $("log").scrollHeight;
-    }
-
-    function load(data) {
-      bot = createBot(data);
-      $("loader").hidden = true;
-      $("question").disabled = $("send").disabled = false;
-      $("log").textContent = "";
-      addMessage("bot", data.bot.welcome);
-      $("question").focus();
-    }
-
-    $("form").addEventListener("submit", event => {
-      event.preventDefault();
-      const question = $("question").value.trim();
-      if (!bot || !question) return;
-      addMessage("user", question);
-      addMessage("bot", bot.reply(question).text);
-      $("question").value = "";
-    });
-
-    // fallback when the page is opened directly from disk
-    $("file").addEventListener("change", async event => {
-      try {
-        load(JSON.parse(await event.target.files[0].text()));
-      } catch (error) {
-        addMessage("bot", "That file could not be read: " + error.message);
-      }
-    });
-
-    fetch("cleopatra.json")
-      .then(response => {
-        if (!response.ok) throw new Error(response.status);
-        return response.json();
-      })
-      .then(load)
-      .catch(() => { $("loader").hidden = false; });
-  }
-
-  if (typeof module !== "undefined" && module.exports) module.exports = { createBot };
-  if (root.document) startChat();
-})(typeof window !== "undefined" ? window : globalThis);
+}

@@ -10,7 +10,22 @@ function Chatbot({ onBack, userName }) {
     const [input, setInput] = useState("");
     const [isTyping, setIsTyping] = useState(true);
     const chatConversationRef = useRef(null);
+    const [showHearts, setShowHearts] = useState(false);
+    const [showAngryEffect, setShowAngryEffect] = useState(false);
+     // Cleopatra's avatar images
+    const avatarImages = {
+        happy: "/images/cleopatra_happy.png",
+        romantic: "/images/cleopatra_romantic.png",
+        angry: "/images/cleopatra_angry.png",
+        sad: "/images/cleopatra_sad.png",
+        normal: "/images/Cleopatra-Avatar.png"
+    };
+// Find Cleopatra's latest mood
+const lastCleopatraMessage = [...messages]
+    .reverse()
+    .find((message) => message.sender === "cleo");
 
+const currentMood = lastCleopatraMessage?.mood || "normal";
 
     // Add cleopatra's mood based on the intent of the user's question
     function getCleopatraMood(intent) {
@@ -49,7 +64,7 @@ function Chatbot({ onBack, userName }) {
             }
         }
 
-        return "happy";
+        return "normal";
     }
 
     // Show Cleopatra's welcome message after a short delay
@@ -130,6 +145,7 @@ function Chatbot({ onBack, userName }) {
             // Receive Cleopatra's answer
             const data = await response.json();
             console.log("Cleopatra response:", data);
+            const mood = getCleopatraMood(data.intent);
             // Make Cleopatra appear to think before answering
             await new Promise((resolve) => setTimeout(resolve, 1500));
             // Add Cleopatra's answer to the conversation
@@ -138,10 +154,23 @@ function Chatbot({ onBack, userName }) {
                 {
                     sender: "cleo",
                     text: data.answer,
-                    mood: getCleopatraMood(data.intent)
+                    mood: mood
                 }
             ]);
+            if (mood === "romantic") {
+                setShowHearts(true);
 
+                setTimeout(() => {
+                    setShowHearts(false);
+                }, 2000);
+            }
+            if (mood === "angry") {
+                setShowAngryEffect(true);
+
+                setTimeout(() => {
+                    setShowAngryEffect(false);
+                }, 2000);
+            }
         } catch (error) {
             // Show an error if the backend is not available
             setMessages((previousMessages) => [
@@ -163,7 +192,7 @@ function Chatbot({ onBack, userName }) {
     return (
         <main className="chatbot-page">
 
-            {/* Back button */}
+            {/* Back button to leave the chatroom */}
             <button
                 className="chat-back-button"
                 onClick={onBack}
@@ -171,7 +200,7 @@ function Chatbot({ onBack, userName }) {
                 ← Leave the Room
             </button>
 
-            {/* Chatroom heading */}
+            {/* Chatroom header */}
             <header className="chatbot-header">
                 <h1> 𓋹 CHATROOM 𓋹 </h1>
             </header>
@@ -181,9 +210,23 @@ function Chatbot({ onBack, userName }) {
                 🔒 Your conversation is not saved after you leave.
             </div>
 
-            {/* Conversation area */}
-            <section className="chat-conversation" ref={chatConversationRef}>
-
+            {/*Conversation area*/}
+            <section 
+                className={`chat-conversation mood-${currentMood} ${showAngryEffect ? "angry-effect" : ""}`}
+                ref={chatConversationRef}
+            >
+                {/* Show hearts temporarily during romantic answers */}
+                {showHearts && (
+                    <div className="heart-animation">
+                        <span>♥</span>
+                        <span>♥</span>
+                        <span>♥</span>
+                        <span>♥</span>
+                        <span>♥</span>
+                    </div>
+                )}
+                
+                {/* Display conversation messages */}
                 {messages.map((message, index) => (
                     <div
                         key={index}
@@ -193,7 +236,8 @@ function Chatbot({ onBack, userName }) {
                         {message.sender === "cleo" && (
                             <span className="chat-avatar">
                                 <img 
-                                    src="/images/Cleopatra-Avatar.png"
+                                    src={avatarImages[message.mood] || avatarImages.normal}
+                                    
                                     alt="Cleopatra"
                                 />
                             </span>
@@ -205,13 +249,13 @@ function Chatbot({ onBack, userName }) {
                     </div>
                 ))}
 
-                {/* Cleopatra typing indicator */}
+                {/* Show typing animation when Cleopatra is thinking */}
                 {isTyping && (
                     <div className="chat-message cleo">
 
                             <span className="chat-avatar">
                                 <img 
-                                    src="/images/Cleopatra-Avatar.png"
+                                    src={avatarImages.normal}
                                     alt="Cleopatra"
                                 />
                             </span>

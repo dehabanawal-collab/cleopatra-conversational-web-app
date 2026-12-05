@@ -398,11 +398,16 @@
     }
 
     .chat-message-bubble {
-        max-width: 85%;
-        font-size: 14px;
-        padding: 10px 12px;
+        width: fit-content;
+        max-width: 100%;
+        overflow-wrap: break-word;
+        word-break: normal;
     }
-
+    .chat-message-content {
+        width: fit-content;
+        max-width: 80%;
+        min-width: 0;
+    }
     .chat-avatar {
         width: 30px;
         height: 30px;
@@ -525,4 +530,73 @@
     30%, 70% {
         box-shadow: 0 0 25px rgba(180, 20, 35, 0.8);
     }
+}
+/* First greeting in Egyptian-style symbols */
+.welcome-message {
+    text-align: center;
+}
+.welcome-bubble {
+    width: 200px;
+    max-width: 100%;
+    min-height: auto;
+    box-sizing: border-box;
+}
+
+.hieroglyphic-text {
+    color: #805313;
+    font-size: 20px;
+    line-height: 1.5;
+    letter-spacing: 2px;
+    padding: 10px;
+}
+
+/* Translation button */
+.welcome-translation {
+
+    align-items: center;
+    margin-top: -1px;
+}
+.translate-button {
+    padding: 5px 12px;
+    background: var(--egypt-burgundy);
+    color: var(--egypt-cream-text);
+    border: 1px solid var(--egypt-gold);
+    border-radius: 0 0 10px 10px;
+    font-family: var(--egypt-font);
+    font-size: 10px;
+    flex-shrink: 0;
+    margin: 0;
+    width: max-content;
+    min-width: 150px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-block;
+}
+
+
+
+.translate-button:hover {
+    background: var(--egypt-burgundy-hover);
+}
+
+.welcome-translation p {
+    margin: 8px ;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--egypt-text);
+}
+/* Fix user message width */
+.chat-message.user .chat-message-content {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 80%;
+    min-width: 0;
+}
+
+.chat-message.user .chat-message-bubble {
+    width: fit-content;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
 }

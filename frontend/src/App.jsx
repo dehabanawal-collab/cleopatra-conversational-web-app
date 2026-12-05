@@ -8,6 +8,7 @@ import Introduction from "./pages/Introduction";
 import MainMenu from "./pages/MainMenu";
 import Chatbot from "./pages/Chatbot";
 import Ending from "./pages/Ending";
+import Timeline from "./pages/TimeLine";
 // Import navigation bar
 import Navbar from "./components/Navbar";
 
@@ -88,7 +89,7 @@ function App() {
         );
     }
 
-    // Temporary timeline page
+    // Timeline page
     if (currentPage === "timeline") {
         return (
             <>
@@ -97,14 +98,10 @@ function App() {
                     onNavigate={setCurrentPage}
                 />
 
-                <div style={{ padding: "40px", textAlign: "center" }}>
-                    <h1>Cleopatra's Timeline</h1>
-                    <p>Our historical timeline will be added here.</p>
-                </div>
+                <Timeline />
             </>
         );
     }
-
         // Display the ending page
     if (currentPage === "ending") {
         return (

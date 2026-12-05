@@ -12,6 +12,7 @@ function Chatbot({ onBack, userName }) {
     const chatConversationRef = useRef(null);
     const [showHearts, setShowHearts] = useState(false);
     const [showAngryEffect, setShowAngryEffect] = useState(false);
+    const [showWelcomeTranslation, setShowWelcomeTranslation] = useState(false);
      // Cleopatra's avatar images
     const avatarImages = {
         happy: "/images/cleopatra_happy.png",
@@ -73,8 +74,7 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
             setMessages([
                 {
                     sender: "cleo",
-                    text: `Welcome to my kingdom, ${userName || "Time Traveller"}.
-                    What would you like to know about me?`
+                    isWelcome: true
                 }
             ]);
 
@@ -233,21 +233,53 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
                         className={`chat-message ${message.sender}`}
                     >
 
-                        {message.sender === "cleo" && (
-                            <span className="chat-avatar">
-                                <img 
-                                    src={avatarImages[message.mood] || avatarImages.normal}
-                                    
-                                    alt="Cleopatra"
-                                />
-                            </span>
-                        )}
+                    {message.sender === "cleo" && (
+                        <span className="chat-avatar">
+                            <img
+                                src={avatarImages[message.mood] || avatarImages.normal}
+                                alt="Cleopatra"
+                            />
+                        </span>
+                    )}
 
-                        <div className="chat-message-bubble">
-                            {message.text}
+                    <div className="chat-message-content">
+                        <div className={`chat-message-bubble ${message.isWelcome ? "welcome-bubble" : ""}`}>
+                            {message.isWelcome ? (
+                                <div className="hieroglyphic-text">
+                                    𓂀 𓇳 𓆣 𓋹 𓊹 𓅓
+                                    <br />
+                                    𓆑 𓂋 𓈖 𓏏 𓇋 𓅱
+                                </div>
+                            ) : (
+                                message.text
+                            )}
                         </div>
+
+                        {message.isWelcome && (
+                            <div className="welcome-translation">
+                                <button
+                                    type="button"
+                                    className="translate-button"
+                                    onClick={() =>
+                                        setShowWelcomeTranslation(!showWelcomeTranslation)
+                                    }
+                                >
+                                    {showWelcomeTranslation
+                                        ? "Hide translation"
+                                        : "Translate to English"}
+                                </button>
+
+                                {showWelcomeTranslation && (
+                                    <p>
+                                        Welcome to my kingdom, {userName || "Time Traveller"}.
+                                        What would you like to know about me?
+                                    </p>
+                                )}
+                            </div>
+                        )}
                     </div>
-                ))}
+                </div>
+                ))}      
 
                 {/* Show typing animation when Cleopatra is thinking */}
                 {isTyping && (

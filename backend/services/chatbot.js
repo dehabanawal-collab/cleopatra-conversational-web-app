@@ -179,10 +179,11 @@ export function createBot(data) {
 
     // Find Cleopatra's response to the user's question.
     function reply(input) {
-        const result = (text, intent = null, score = 0) => ({
+        const result = (text, intent = null, score = 0, extra = {}) => ({
             text: text || "I have no answer for that question. Ask me about my life or my kingdom.",
             intent,
-            score
+            score,
+            ...extra
         });
 
         const raw = String(input || "").trim();
@@ -288,7 +289,25 @@ export function createBot(data) {
             answer = `${pick(style.flourishes, "flourish")} ${answer || ""}`.trim();
         }
 
-        return result(answer, best.intent.id, best.score);
+        // Extra content to send to the frontend when needed.
+        const extra = {};
+
+        // Send the movie poster only when the user asks to see it.
+        if (
+            best.intent.id === "elizabeth_taylor_movie" &&
+            ["poster", "image", "picture", "show me"].some(word =>
+                hasPhrase(clean, word)
+            )
+        ) {
+            extra.media = best.intent.media;
+        }
+
+        // Send the Spotify link when the user asks about ancient Egyptian music.
+        if (best.intent.id === "ancient_egyptian_music") {
+            extra.link = best.intent.link;
+        }
+
+        return result(answer, best.intent.id, best.score, extra);
     }
 
     return { reply, rank };

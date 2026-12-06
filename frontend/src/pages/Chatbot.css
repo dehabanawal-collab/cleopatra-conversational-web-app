@@ -109,6 +109,7 @@
     margin-right: 3%;
     margin-top: 12px;
     margin-bottom: 12px;
+    min-height: 0;
 
     flex: 1;
     min-height: 0;
@@ -119,12 +120,15 @@
     padding: 18px;
     overflow-y: auto;
     overflow-x: hidden;
+    position: relative;
 
     box-sizing: border-box;
     scroll-behavior: smooth;
 
+
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
+
 
 /* Scrollbar style */
 .chat-conversation {
@@ -599,4 +603,210 @@
     white-space: normal;
     overflow-wrap: break-word;
     word-break: normal;
+}
+
+
+/* CLEOPATRA QUIZ */
+
+/* Challenge Cleopatra button */
+/* CLEOPATRA QUIZ BUTTON */
+
+/* Conversation panel wrapper */
+.chat-conversation-wrapper {
+    position: relative;
+
+    width: calc(48% + 4cm);
+    margin-left: auto;
+    margin-right: 3%;
+    margin-top: 12px;
+    margin-bottom: 12px;
+
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+/* Keep the conversation panel inside the wrapper */
+.chat-conversation-wrapper .chat-conversation {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    min-height: 0;
+}
+
+/* Challenge / End button - fixed to panel corner */
+.quiz-challenge-button {
+    position: absolute;
+    bottom: 1px;
+    left: 3px;
+    z-index: 10;
+
+    display: block;
+    width: auto;
+    padding: 6px 10px;
+    margin: 0;
+
+    background: #b58a45;
+    color: #241714;
+    border: 2px solid #d6ad62;
+    border-radius: 6px;
+
+    font-family: Georgia, serif;
+    font-weight: bold;
+    font-size: 11px;
+
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+/* End Challenge button */
+.quiz-challenge-button.quiz-active-button {
+    background: #741f25;
+    color: #f8e6bd;
+    border-color: #9b3035;
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+.quiz-challenge-button:hover:not(:disabled) {
+    background: #d6ad62;
+}
+
+.quiz-challenge-button.quiz-active-button:hover {
+    background: #9b3035;
+}
+
+/* Quiz answers and invitation buttons */
+.quiz-invitation-buttons,
+.quiz-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.quiz-invitation-buttons button,
+.quiz-options button,
+.quiz-next-button {
+    padding: 10px 16px;
+    background: #741f25;
+    color: #f8e6bd;
+    border: 1px solid #b58a45;
+    border-radius: 7px;
+    font-family: Georgia, serif;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.quiz-invitation-buttons button:hover,
+.quiz-options button:hover:not(:disabled),
+.quiz-next-button:hover {
+    background: #9b3035;
+}
+
+.quiz-options button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.quiz-container {
+    width: 90%;
+    max-width: 520px;
+    margin: 18px auto;
+    padding: 20px;
+    background: #f4e2be;
+    color: #3b211b;
+    border: 2px solid #b58a45;
+    border-radius: 12px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.quiz-container h3 {
+    color: #741f25;
+    font-family: Georgia, serif;
+    margin-top: 0;
+}
+
+.quiz-container h4 {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.quiz-progress {
+    color: #741f25;
+    font-weight: bold;
+}
+
+.quiz-feedback {
+    margin: 15px 0;
+    padding: 12px;
+    background: #fff4dc;
+    border-left: 4px solid #b58a45;
+    border-radius: 5px;
+    line-height: 1.5;
+}
+
+.quiz-result {
+    border: 3px double #b58a45;
+}
+.quiz-warning-message {
+    background: rgba(36, 23, 20, 0.95);
+    color: #f8e6bd;
+    border: 1px solid #b58a45;
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin: 8px auto;
+    width: fit-content;
+    max-width: 90%;
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: 13px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+@media (max-width: 600px) {
+    .quiz-container {
+        width: 95%;
+        padding: 15px;
+    }
+
+    .quiz-invitation-buttons button,
+    .quiz-options button {
+        width: 100%;
+    }
+}
+/* Challenge button inside the chat input area */
+.chat-quiz-button {
+    display: inline-block;
+    flex-shrink: 0;
+    margin: 0 8px 0 0;
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+.chat-input-area input {
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .quiz-challenge-button {
+        bottom: 8px;
+        left: 8px;
+        padding: 6px 9px;
+        font-size: 10px;
+    }
+}
+@media (max-width: 600px) {
+    .chat-conversation-wrapper {
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    .quiz-challenge-button {
+        bottom: 8px;
+        left: 8px;
+        padding: 5px 7px;
+        font-size: 10px;
+    }
 }

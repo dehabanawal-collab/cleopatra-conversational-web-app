@@ -13,6 +13,18 @@ function Chatbot({ onBack, userName }) {
     const [showHearts, setShowHearts] = useState(false);
     const [showAngryEffect, setShowAngryEffect] = useState(false);
     const [showWelcomeTranslation, setShowWelcomeTranslation] = useState(false);
+    // Quiz states
+    const [quizStarted, setQuizStarted] = useState(false);
+    const [quizInvitation, setQuizInvitation] = useState(false);
+    const [quizData, setQuizData] = useState(null);
+    const [currentQuestion, setCurrentQuestion] = useState(0);
+    const [quizScore, setQuizScore] = useState(0);
+    const [quizFinished, setQuizFinished] = useState(false);
+    const [quizFeedback, setQuizFeedback] = useState("");
+    const [quizAnswered, setQuizAnswered] = useState(false);
+    const [isQuizLoading, setIsQuizLoading] = useState(false);
+    const [showQuizWarning, setShowQuizWarning] = useState(false);
+
      // Cleopatra's avatar images
     const avatarImages = {
         happy: "/images/cleopatra_happy.png",
@@ -94,9 +106,17 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
         behavior: "smooth",
         });
     }
-    }, [messages, isTyping]);
+    }, [messages, isTyping, quizFeedback, quizAnswered, currentQuestion, quizFinished]);
+// show a warning message if the user tries to send a message while the quiz is active
+    useEffect(() => {
+        if (showQuizWarning) {
+            const timer = setTimeout(() => {
+                setShowQuizWarning(false);
+            }, 2500);
 
-
+            return () => clearTimeout(timer);
+        }
+    }, [showQuizWarning]);
 
     // Send the user's message to the backend 
     async function handleSend(event) {
@@ -154,7 +174,9 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
                 {
                     sender: "cleo",
                     text: data.answer,
-                    mood: mood
+                    mood: mood,
+                    media: data.media,
+                    link: data.link
                 }
             ]);
             if (mood === "romantic") {
@@ -189,6 +211,167 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
         }
     }
 
+// Open Cleopatra's quiz invitation
+function handleQuizInvitation() {
+
+    if (quizInvitation || quizStarted || isTyping) {
+        return;
+    }
+
+    setQuizInvitation(true);
+
+    setMessages((previousMessages) => [
+        ...previousMessages,
+        {
+            sender: "cleo",
+            text: "You seem curious about my kingdom, stranger! Would you dare to test your knowledge of Ancient Egypt?"
+        }
+    ]);
+}
+
+// Start the quiz by requesting a random category from the backend
+async function startQuiz() {
+
+    setQuizInvitation(false);
+    setIsQuizLoading(true);
+    setIsTyping(true);
+    setQuizAnswered(false);
+
+    try {
+        const response = await fetch(
+            "http://localhost:4000/api/quiz/start"
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not start the quiz.");
+        }
+
+        const data = await response.json();
+
+        setQuizData(data);
+        setCurrentQuestion(0);
+        setQuizScore(0);
+        setQuizFinished(false);
+        setQuizFeedback("");
+        setQuizStarted(true);
+        setQuizAnswered(false);
+
+    } catch (error) {
+        console.error("Quiz error:", error);
+
+        setMessages((previousMessages) => [
+            ...previousMessages,
+            {
+                sender: "cleo",
+                text: "It seems my royal challenge cannot begin at the moment. Please try again later."
+            }
+        ]);
+
+    } finally {
+        setIsQuizLoading(false);
+        setIsTyping(false);
+    }
+}
+// Check the user's selected answer
+async function handleQuizAnswer(selectedAnswer) {
+
+    if (
+        !quizData ||
+        !quizData.questions[currentQuestion] ||
+        quizAnswered
+    ) {
+        return;
+    }
+
+    setQuizAnswered(true);
+
+    const question = quizData.questions[currentQuestion];
+
+    try {
+        const response = await fetch(
+            "http://localhost:4000/api/quiz/answer",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    questionId: question.id,
+                    categoryId: quizData.categoryId,
+                    selectedAnswer: selectedAnswer
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not check the answer.");
+        }
+
+        const result = await response.json();
+
+        if (result.isCorrect) {
+            setQuizScore((previousScore) => previousScore + 1);
+            setQuizFeedback("Correct! " + result.explanation);
+        } else {
+            setQuizFeedback(
+                "Not quite! The correct answer is: " +
+                question.options[result.correctAnswer] +
+                ". " +
+                result.explanation
+            );
+        }
+
+    } catch (error) {
+        console.error("Answer error:", error);
+
+        setQuizAnswered(false);
+
+        setQuizFeedback("I cannot check your answer at the moment. Please try again.");
+    }
+}
+
+// Move to the next question or finish the quiz
+function handleNextQuestion() {
+
+    if (currentQuestion < quizData.questions.length - 1) {
+
+        setCurrentQuestion((previousQuestion) => previousQuestion + 1);
+        setQuizFeedback("");
+        setQuizAnswered(false);
+
+    } else {
+
+        setQuizFinished(true);
+        setQuizStarted(false);
+        setQuizFeedback("");
+        setQuizAnswered(false);
+    }
+}
+// End the quiz and return to normal conversation
+function endQuiz() {
+    setQuizStarted(false);
+    setQuizInvitation(false);
+    setQuizFinished(false);
+    setQuizData(null);
+    setQuizFeedback("");
+    setQuizAnswered(false);
+    setQuizScore(0);
+    setCurrentQuestion(0);
+    setIsTyping(false);
+}
+// Close the quiz invitation
+function declineQuiz() {
+
+    setQuizInvitation(false);
+
+    setMessages((previousMessages) => [
+        ...previousMessages,
+        {
+            sender: "cleo",
+            text: "Very well, stranger. My challenge shall remain here whenever you are ready!"
+        }
+    ]);
+}
     return (
         <main className="chatbot-page">
 
@@ -210,13 +393,15 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
                 🔒 Your conversation is not saved after you leave.
             </div>
 
-            {/*Conversation area*/}
-            <section 
-                className={`chat-conversation mood-${currentMood} ${showAngryEffect ? "angry-effect" : ""}`}
-                ref={chatConversationRef}
-            >
-                {/* Show hearts temporarily during romantic answers */}
-                {showHearts && (
+            <div className="chat-conversation-wrapper">
+
+                <section
+                    className={`chat-conversation mood-${currentMood} ${showAngryEffect ? "angry-effect" : ""}`}
+                    ref={chatConversationRef}
+                >
+
+                    {/* Show hearts temporarily during romantic answers */}
+                    {showHearts && (
                     <div className="heart-animation">
                         <span>♥</span>
                         <span>♥</span>
@@ -254,6 +439,27 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
                                 message.text
                             )}
                         </div>
+                        {/* Display movie poster if available */}
+                        {message.media && (
+                            <div className="chat-media">
+                                <img
+                                    src={message.media.imageUrl}
+                                    alt={message.media.imageAlt}
+                                />
+                            </div>
+                        )}
+
+                        {/* Display Spotify link if available */}
+                        {message.link && (
+                            <a
+                                href={message.link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="chat-external-link"
+                            >
+                                🎵 {message.link.label}
+                            </a>
+                        )}
 
                         {message.isWelcome && (
                             <div className="welcome-translation">
@@ -280,6 +486,101 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
                     </div>
                 </div>
                 ))}      
+
+
+                
+                {/* Quiz invitation choices */}
+                {quizInvitation && (
+                    <div className="quiz-invitation-buttons">
+
+                        <button
+                            type="button"
+                            onClick={startQuiz}
+                        >
+                            ⚔ Challenge accepted!
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={declineQuiz}
+                        >
+                            Perhaps later
+                        </button>
+
+                    </div>
+                )}
+
+
+                {/* Display the quiz */}
+                {quizStarted && quizData && (
+                    <div className="quiz-container">
+
+                        <h3>{quizData.categoryName}</h3>
+
+                        <p className="quiz-progress">
+                            Question {currentQuestion + 1} of {quizData.questions.length}
+                        </p>
+
+                        <h4>
+                            {quizData.questions[currentQuestion].question}
+                        </h4>
+
+                        <div className="quiz-options">
+                            {quizData.questions[currentQuestion].options.map(
+                                (option, index) => (
+                                    <button
+                                        key={index}
+                                        type="button"
+                                        onClick={() => handleQuizAnswer(index)}
+                                        disabled={quizAnswered}
+                                    >
+                                        {option}
+                                    </button>
+                                )
+                            )}
+                        </div>
+
+                        {quizFeedback && (
+                            <div className="quiz-feedback">
+                                {quizFeedback}
+                            </div>
+                        )}
+
+                        {quizAnswered && (
+                            <button
+                                type="button"
+                                className="quiz-next-button"
+                                onClick={handleNextQuestion}
+                            >
+                                {currentQuestion === quizData.questions.length - 1
+                                    ? "Finish Challenge"
+                                    : "Next Question"}
+                            </button>
+                        )}
+
+                    </div>
+                )}
+
+                {/* Display the final quiz result */}
+                {quizFinished && (
+                    <div className="quiz-container quiz-result">
+
+                        <h3>Royal Challenge Completed!</h3>
+
+                        <p>
+                            You scored {quizScore} out of {quizData.questions.length}.
+                        </p>
+
+                        <p>
+                            {quizScore === 5
+                                ? "Magnificent! You have impressed the Queen of Egypt!"
+                                : quizScore >= 3
+                                ? "Well done, stranger! You know quite a bit about my kingdom."
+                                : "You have much to learn about my kingdom, stranger!"}
+                        </p>
+
+                    </div>
+                )}
 
                 {/* Show typing animation when Cleopatra is thinking */}
                 {isTyping && (
@@ -308,6 +609,24 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
                 )}
 
             </section>
+                {/* Challenge Cleopatra / End Challenge button */}
+                <button
+                    type="button"
+                    className={`quiz-challenge-button ${quizStarted ? "quiz-active-button" : ""}`}
+                    onClick={quizStarted ? endQuiz : handleQuizInvitation}
+                    disabled={isTyping || quizInvitation || isQuizLoading}
+                >
+                    {quizStarted ? "✕ End Challenge" : "⚔ Challenge Cleopatra"}
+                </button>
+
+            </div>
+
+            {/* Quiz warning message */}
+            {showQuizWarning && (
+                <p className="quiz-warning-message">
+                    ⚠ You need to end the quiz first, cheater! 😉
+                </p>
+            )}
 
             {/* Message input */}
             <form
@@ -318,14 +637,22 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
                     type="text"
                     placeholder="Ask Cleopatra a question..."
                     value={input}
-                    onChange={(event) => setInput(event.target.value)}
+                    onChange={(event) => {
+                        if (quizStarted) {
+                            setShowQuizWarning(true);
+                            return;
+                        }
+
+                        setShowQuizWarning(false);
+                        setInput(event.target.value);
+                    }}
                     disabled={isTyping}
                 />
 
                 <button
                     type="submit"
                     className="chat-send-button"
-                    disabled={isTyping || input.trim() === ""}
+                    disabled={isTyping || quizStarted || input.trim() === ""}
                     aria-label="Send message"
                 >
                     ➤

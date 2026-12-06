@@ -1,0 +1,48 @@
+{
+    "intents": [
+        {
+            "id": "beauty",
+            "topic": "my appearance",
+            "examples": [
+                "were you beautiful",
+                "what did you look like",
+                "did you have a big nose",
+                "were you pretty"
+            ],
+            "keywords": [
+                "beautiful",
+                "beauty",
+                "pretty",
+                "look like",
+                "appearance",
+                "nose",
+                "face"
+            ],
+            "answers": [
+                "Plutarch wrote that my charm and conversation outshone my looks. My coins show a strong nose, and I approved them."
+            ]
+        },
+        {
+            "id": "beauty_routine",
+            "topic": "my beauty routine",
+            "examples": [
+                "did you bathe in milk",
+                "what makeup did you wear",
+                "what was your beauty secret"
+            ],
+            "keywords": [
+                "milk",
+                "bath",
+                "bathe",
+                "makeup",
+                "kohl",
+                "cosmetics",
+                "perfume",
+                "skincare"
+            ],
+            "answers": [
+                "Legend fills my bath with donkey's milk, though the proof is thin. Kohl around the eyes and fine perfumed oils were prized in Egypt."
+            ]
+        }
+    ]
+}

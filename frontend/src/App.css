@@ -136,7 +136,12 @@ img {
   background-color: #9b3035;
   transform: translateY(-3px);
 }
-
+/* Keyboard focus effect */
+.begin-button:focus-visible {
+  outline: 3px solid #fff4d8;
+  outline-offset: 5px;
+  box-shadow: 0 0 0 7px #b58a45;
+}
 /* Arrow spacing */
 .begin-button span {
   margin-left: 12px;
@@ -362,4 +367,42 @@ img {
   .introduction-header {
     display: none;
 }
+}
+/* Movie poster inside Cleopatra's chat */
+.chat-media {
+    margin-top: 12px;
+    max-width: 220px;
+}
+
+.chat-media img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 2px solid #b58a45;
+    border-radius: 6px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* External links inside chat */
+.chat-external-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 9px 13px;
+    background: #741f25;
+    color: #f8e6bd;
+    border: 1px solid #b58a45;
+    border-radius: 6px;
+    font-family: Georgia, serif;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.chat-external-link:hover {
+    background: #9b3035;
+    text-decoration: underline;
+}
+
+.chat-external-link:focus-visible {
+    outline: 3px solid #b58a45;
+    outline-offset: 4px;
 }

@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import chatRoutes from "./routes/chatRoutes.js";
+import quizRoutes from "./routes/quizRoutes.js";
 const app = express();
 
 // Allow the frontend to communicate with the backend
@@ -12,6 +13,8 @@ app.use(express.json());
 // Chat API route
 app.use("/api/chat", chatRoutes);
 
+// Quiz API route
+app.use("/api/quiz", quizRoutes);
 
 // Simple test route
 app.get("/", (req, res) => {

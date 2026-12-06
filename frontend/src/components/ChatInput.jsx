@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 
-function ChatInput({ onSend, disabled }) {
+function ChatInput({ onSend, onQuiz, disabled }) {
   const [message, setMessage] = useState("");
 
   const handleSubmit = (event) => {
@@ -14,26 +14,38 @@ function ChatInput({ onSend, disabled }) {
   };
 
   return (
-    <form className="chat-input-form" onSubmit={handleSubmit}>
-
-      <input
-        type="text"
-        value={message}
-        onChange={(event) => setMessage(event.target.value)}
-        placeholder="Type your question..."
-        aria-label="Your message"
-        disabled={disabled}
-      />
+    <div className="chat-input-container">
 
       <button
-        type="submit"
-        disabled={!message.trim() || disabled}
-        aria-label="Send message"
+        type="button"
+        className="quiz-challenge-button"
+        onClick={onQuiz}
+        disabled={disabled}
       >
-        ➤
+        ⚔ Challenge Cleopatra
       </button>
 
-    </form>
+      <form className="chat-input-form" onSubmit={handleSubmit}>
+
+        <input
+          type="text"
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          placeholder="Type your question..."
+          aria-label="Your message"
+          disabled={disabled}
+        />
+
+        <button
+          type="submit"
+          disabled={!message.trim() || disabled}
+          aria-label="Send message"
+        >
+          ➤
+        </button>
+
+      </form>
+    </div>
   );
 }
 

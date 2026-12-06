@@ -1,0 +1,175 @@
+
+{
+    "title": "Cleopatra's Royal Challenge",
+    "description": "Test your knowledge of Cleopatra, her kingdom and the ancient world.",
+    "categories": [
+        {
+            "id": "my_life",
+            "name": "My Life",
+            "description": "Questions about Cleopatra's family, relationships and reign.",
+            "questions": [
+                {
+                    "id": "life_1",
+                    "question": "In which year was Cleopatra VII born?",
+                    "options": ["69 BC", "51 BC", "30 BC", "100 BC"],
+                    "correctAnswer": 0,
+                    "explanation": "Cleopatra VII was born around 69 BC, most likely in Alexandria."
+                },
+                {
+                    "id": "life_2",
+                    "question": "Who was Cleopatra's famous Roman ally and partner?",
+                    "options": ["Augustus", "Julius Caesar", "Nero", "Cicero"],
+                    "correctAnswer": 1,
+                    "explanation": "Cleopatra met Julius Caesar in 48 BC. He helped her regain her throne."
+                },
+                {
+                    "id": "life_3",
+                    "question": "How many children did Cleopatra have?",
+                    "options": ["Two", "Three", "Four", "Five"],
+                    "correctAnswer": 2,
+                    "explanation": "Cleopatra had four children: Caesarion, Alexander Helios, Cleopatra Selene and Ptolemy Philadelphus."
+                },
+                {
+                    "id": "life_4",
+                    "question": "Who was Cleopatra's partner after Julius Caesar?",
+                    "options": ["Mark Antony", "Pompey", "Brutus", "Julius Caesar's father"],
+                    "correctAnswer": 0,
+                    "explanation": "Cleopatra formed a political and personal alliance with Mark Antony."
+                },
+                {
+                    "id": "life_5",
+                    "question": "Which member of the Ptolemaic royal family ruled alongside Cleopatra when she first became queen?",
+                    "options": ["Her younger brother Ptolemy XIII", "Her son Caesarion", "Mark Antony", "Her sister Cleopatra Selene"],
+                    "correctAnswer": 0,
+                    "explanation": "Cleopatra initially shared the throne with her younger brother Ptolemy XIII."
+                }
+            ]
+        },
+        {
+            "id": "ancient_egypt",
+            "name": "Ancient Egypt",
+            "description": "Discover the land, culture and wonders of ancient Egypt.",
+            "questions": [
+                {
+                    "id": "egypt_1",
+                    "question": "What was the capital of Cleopatra's Egypt?",
+                    "options": ["Memphis", "Thebes", "Alexandria", "Giza"],
+                    "correctAnswer": 2,
+                    "explanation": "Alexandria was Cleopatra's capital and an important centre of learning and trade."
+                },
+                {
+                    "id": "egypt_2",
+                    "question": "Which river was essential to Egyptian farming?",
+                    "options": ["Tigris", "Nile", "Euphrates", "Jordan"],
+                    "correctAnswer": 1,
+                    "explanation": "The Nile's annual flood enriched the soil and supported agriculture."
+                },
+                {
+                    "id": "egypt_3",
+                    "question": "Were the pyramids built during Cleopatra's lifetime?",
+                    "options": ["Yes, they were built during her reign", "No, they were already ancient monuments", "Only the smaller pyramids were built then", "They were built after her death"],
+                    "correctAnswer": 1,
+                    "explanation": "The Great Pyramid was already about 2,500 years old in Cleopatra's time."
+                },
+                {
+                    "id": "egypt_4",
+                    "question": "Which famous lighthouse stood in Alexandria?",
+                    "options": ["The Colossus", "The Pharos", "The Pantheon", "The Obelisk"],
+                    "correctAnswer": 1,
+                    "explanation": "The Lighthouse of Alexandria was also known as the Pharos."
+                },
+                {
+                    "id": "egypt_5",
+                    "question": "Which famous ancient institution was located in Alexandria?",
+                    "options": ["The Great Library", "The Roman Senate", "The Colosseum", "The Parthenon"],
+                    "correctAnswer": 0,
+                    "explanation": "The Great Library of Alexandria was part of a major centre of learning and scholarship."
+                }
+            ]
+        },
+        {
+            "id": "my_kingdom",
+            "name": "My Kingdom",
+            "description": "Questions about Cleopatra's rule, politics and history.",
+            "questions": [
+                {
+                    "id": "kingdom_1",
+                    "question": "When did Cleopatra become queen?",
+                    "options": ["69 BC", "51 BC", "44 BC", "30 BC"],
+                    "correctAnswer": 1,
+                    "explanation": "Cleopatra came to the throne in 51 BC."
+                },
+                {
+                    "id": "kingdom_2",
+                    "question": "Who was Cleopatra's main rival in the final conflict with Rome?",
+                    "options": ["Octavian", "Alexander the Great", "Julius Caesar", "Ptolemy I"],
+                    "correctAnswer": 0,
+                    "explanation": "Octavian, later known as Augustus, fought against Cleopatra and Mark Antony."
+                },
+                {
+                    "id": "kingdom_3",
+                    "question": "In which year was the Battle of Actium?",
+                    "options": ["48 BC", "44 BC", "31 BC", "30 BC"],
+                    "correctAnswer": 2,
+                    "explanation": "The Battle of Actium took place in 31 BC."
+                },
+                {
+                    "id": "kingdom_4",
+                    "question": "In which year did Cleopatra die?",
+                    "options": ["51 BC", "44 BC", "31 BC", "30 BC"],
+                    "correctAnswer": 3,
+                    "explanation": "Cleopatra died in Alexandria in 30 BC."
+                },
+                {
+                    "id": "kingdom_5",
+                    "question": "Which kingdom did Cleopatra rule?",
+                    "options": ["Egypt", "Persia", "Rome", "Macedonia"],
+                    "correctAnswer": 0,
+                    "explanation": "Cleopatra VII was the last active ruler of the Ptolemaic Kingdom of Egypt."
+                }
+            ]
+        },
+        {
+            "id": "challenge",
+            "name": "Challenge Mode",
+            "description": "A mixed set of questions for curious travellers.",
+            "questions": [
+                {
+                    "id": "challenge_1",
+                    "question": "What language was Cleopatra's first language?",
+                    "options": ["Egyptian", "Greek", "Latin", "Aramaic"],
+                    "correctAnswer": 1,
+                    "explanation": "Greek was Cleopatra's first language. Ancient sources also say she learned Egyptian."
+                },
+                {
+                    "id": "challenge_2",
+                    "question": "What was the name of Cleopatra's daughter?",
+                    "options": ["Arsinoe", "Cleopatra Selene", "Berenice", "Olympias"],
+                    "correctAnswer": 1,
+                    "explanation": "Cleopatra Selene was one of Cleopatra and Mark Antony's twins."
+                },
+                {
+                    "id": "challenge_3",
+                    "question": "Which Egyptian goddess did Cleopatra associate herself with?",
+                    "options": ["Hathor", "Bastet", "Isis", "Sekhmet"],
+                    "correctAnswer": 2,
+                    "explanation": "Cleopatra presented herself as the living Isis."
+                },
+                {
+                    "id": "challenge_4",
+                    "question": "What happened to Egypt after Cleopatra's death?",
+                    "options": ["It became a Roman province", "It became part of Greece", "It regained independence", "It moved its capital"],
+                    "correctAnswer": 0,
+                    "explanation": "After Cleopatra's death, Egypt became a Roman province."
+                },
+                {
+                    "id": "challenge_5",
+                    "question": "What was the name of Cleopatra's famous son with Julius Caesar?",
+                    "options": ["Ptolemy XIII", "Alexander Helios", "Caesarion", "Ptolemy Philadelphus"],
+                    "correctAnswer": 2,
+                    "explanation": "Caesarion, whose name means 'little Caesar', was Cleopatra's son with Julius Caesar."
+                }
+            ]
+        }
+    ]
+}

@@ -180,7 +180,7 @@ export function createBot(data) {
     // Find Cleopatra's response to the user's question.
     function reply(input) {
         const result = (text, intent = null, score = 0, extra = {}) => ({
-            text: text || "I have no answer for that question. Ask me about my life or my kingdom.",
+            text: text ?? "I have no answer for that question. Ask me about my life or my kingdom.",
             intent,
             score,
             ...extra
@@ -292,14 +292,22 @@ export function createBot(data) {
         // Extra content to send to the frontend when needed.
         const extra = {};
 
-        // Send the movie poster only when the user asks to see it.
-        if (
-            best.intent.id === "elizabeth_taylor_movie" &&
-            ["poster", "image", "picture", "show me"].some(word =>
+        // Automatically send the movie poster whenever the movie topic is matched.
+        if (best.intent.id === "elizabeth_taylor_movie") {
+
+            // If the user only asks for the poster, send no text.
+            const posterOnlyWords = ["poster", "image", "picture", "show me"];
+
+            const asksForPosterOnly = posterOnlyWords.some(word =>
                 hasPhrase(clean, word)
-            )
-        ) {
+            );
+            
+            console.log("MOVIE POSTER DATA:", best.intent.media);
             extra.media = best.intent.media;
+
+            if (asksForPosterOnly) {
+                answer = "";
+            }
         }
 
         // Send the Spotify link when the user asks about ancient Egyptian music.

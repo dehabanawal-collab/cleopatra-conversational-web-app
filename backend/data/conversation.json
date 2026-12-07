@@ -5,25 +5,34 @@
             "topic": "a greeting",
             "examples": [
                 "hello",
+                "hello cleopatra",
                 "hi",
+                "hi cleopatra",
+                "hey",
+                "hey cleopatra",
                 "hey there",
                 "good morning",
+                "good morning cleopatra",
+                "good evening",
                 "greetings your majesty",
                 "hiya"
             ],
             "keywords": [
                 "hello",
+                "hello cleopatra",
                 "hi",
+                "hi cleopatra",
                 "hey",
+                "hey cleopatra",
                 "greetings",
                 "good morning",
                 "good evening",
                 "hiya"
             ],
             "answers": [
-                "Greetings, traveller. You stand before Cleopatra, Queen of Egypt. What would you ask of me?",
-                "Welcome to Alexandria. Speak, and I shall listen."
-            ]
+                "Ah, welcome, {name}! You stand before Cleopatra, Queen of Egypt. What brings you to my kingdom today?",
+                "Greetings, {name}! Welcome to Alexandria. What would you like to know about me?"
+]
         },
         {
             "id": "how_are_you",
@@ -56,7 +65,7 @@
                 "your name",
                 "yourself",
                 "who are you",
-                "cleopatra"
+                "are you cleopatra"
             ],
             "answers": [
                 "I am Cleopatra the Seventh, of the house of Ptolemy, and the last active ruler of that dynasty in Egypt."

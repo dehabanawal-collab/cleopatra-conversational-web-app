@@ -142,16 +142,15 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
 
         // send the question to the express backend 
         try {
-            const response = await fetch (
-                "http://localhost:4000/api/chat",
-                {    
+            const response = await fetch ("/api/chat", {    
 
                     method: "POST",
                     headers:{
                         "content-Type":"application/json"
                 },
                 body: JSON.stringify({
-                    message:question
+                    message: question,
+                    userName: userName
                 })
             }
 
@@ -239,7 +238,7 @@ async function startQuiz() {
 
     try {
         const response = await fetch(
-            "http://localhost:4000/api/quiz/start"
+            "/api/quiz/start"
         );
 
         if (!response.ok) {
@@ -289,7 +288,7 @@ async function handleQuizAnswer(selectedAnswer) {
 
     try {
         const response = await fetch(
-            "http://localhost:4000/api/quiz/answer",
+            "/api/quiz/answer",
             {
                 method: "POST",
                 headers: {
@@ -329,7 +328,7 @@ async function handleQuizAnswer(selectedAnswer) {
         setQuizFeedback("I cannot check your answer at the moment. Please try again.");
     }
 }
-
+     
 // Move to the next question or finish the quiz
 function handleNextQuestion() {
 
@@ -341,12 +340,37 @@ function handleNextQuestion() {
 
     } else {
 
-        setQuizFinished(true);
+       // Prepare Cleopatra's final quiz message.
+        const totalQuestions = quizData.questions.length;
+        const quizPassed = quizScore >= 4;
+
+        const finalMessage =
+            "𓋹 Royal Challenge Completed! 𓋹\n\n" +
+            "You scored " + quizScore + " out of " + totalQuestions + ".\n\n" +
+            (quizPassed
+                ? "Impressive! You have a sharp mind, stranger. Perhaps you are worthy of standing among the scholars of Alexandria!"
+                : "Hmph! I expected greater knowledge from you. You have much to learn before you can impress the Queen of Egypt!");
+
+        // Add the result to the normal conversation.
+        setMessages((previousMessages) => [
+            ...previousMessages,
+            {
+                sender: "cleo",
+                text: finalMessage,
+                mood: quizPassed ? "happy" : "angry",
+                isQuizResult: true,
+                quizPassed: quizPassed
+            }
+        ]);
+
+        setQuizFinished(false);
         setQuizStarted(false);
         setQuizFeedback("");
         setQuizAnswered(false);
     }
 }
+        
+
 // End the quiz and return to normal conversation
 function endQuiz() {
     setQuizStarted(false);
@@ -411,81 +435,95 @@ function declineQuiz() {
                     </div>
                 )}
                 
+                
                 {/* Display conversation messages */}
                 {messages.map((message, index) => (
                     <div
                         key={index}
                         className={`chat-message ${message.sender}`}
                     >
-
-                    {message.sender === "cleo" && (
-                        <span className="chat-avatar">
-                            <img
-                                src={avatarImages[message.mood] || avatarImages.normal}
-                                alt="Cleopatra"
-                            />
-                        </span>
-                    )}
-
-                    <div className="chat-message-content">
-                        <div className={`chat-message-bubble ${message.isWelcome ? "welcome-bubble" : ""}`}>
-                            {message.isWelcome ? (
-                                <div className="hieroglyphic-text">
-                                    𓂀 𓇳 𓆣 𓋹 𓊹 𓅓
-                                    <br />
-                                    𓆑 𓂋 𓈖 𓏏 𓇋 𓅱
-                                </div>
-                            ) : (
-                                message.text
-                            )}
-                        </div>
-                        {/* Display movie poster if available */}
-                        {message.media && (
-                            <div className="chat-media">
+                        {message.sender === "cleo" && (
+                            <span className="chat-avatar">
                                 <img
-                                    src={message.media.imageUrl}
-                                    alt={message.media.imageAlt}
+                                    src={avatarImages[message.mood] || avatarImages.normal}
+                                    alt="Cleopatra"
                                 />
-                            </div>
+                            </span>
                         )}
 
-                        {/* Display Spotify link if available */}
-                        {message.link && (
-                            <a
-                                href={message.link.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="chat-external-link"
-                            >
-                                🎵 {message.link.label}
-                            </a>
-                        )}
+                        <div className="chat-message-content">
 
-                        {message.isWelcome && (
-                            <div className="welcome-translation">
-                                <button
-                                    type="button"
-                                    className="translate-button"
-                                    onClick={() =>
-                                        setShowWelcomeTranslation(!showWelcomeTranslation)
-                                    }
+                            {/* Display the text bubble only when there is text */}
+                            {(message.text || message.isWelcome) && (
+                                <div className={`chat-message-bubble ${
+                                    message.isWelcome
+                                        ? "welcome-bubble"
+                                        : message.isQuizResult
+                                        ? (message.quizPassed ? "quiz-result-success" : "quiz-result-failure")
+                                        : ""
+                                }`}>
+                                    {message.isWelcome ? (
+                                        <div className="hieroglyphic-text">
+                                            𓂀 𓇳 𓆣 𓋹 𓊹 𓅓
+                                            <br />
+                                            𓆑 𓂋 𓈖 𓏏 𓇋 𓅱
+                                        </div>
+                                    ) : (
+                                        message.text
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Display movie poster if available */}
+                            {message.media && (
+                                <div className="chat-media">
+                                    <img
+                                        src={message.media.imageUrl}
+                                        alt={message.media.imageAlt}
+                                    />
+                                </div>
+                            )}
+
+                            {/* Display Spotify link if available */}
+                            {message.link && (
+                                <a
+                                    href={message.link.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="chat-external-link"
                                 >
-                                    {showWelcomeTranslation
-                                        ? "Hide translation"
-                                        : "Translate to English"}
-                                </button>
+                                    🎵 {message.link.label}
+                                </a>
+                            )}
 
-                                {showWelcomeTranslation && (
-                                    <p>
-                                        Welcome to my kingdom, {userName || "Time Traveller"}.
-                                        What would you like to know about me?
-                                    </p>
-                                )}
-                            </div>
-                        )}
+                            {message.isWelcome && (
+                                <div className="welcome-translation">
+                                    <button
+                                        type="button"
+                                        className="translate-button"
+                                        onClick={() =>
+                                            setShowWelcomeTranslation(!showWelcomeTranslation)
+                                        }
+                                    >
+                                        {showWelcomeTranslation
+                                            ? "Hide translation"
+                                            : "Translate to English"}
+                                    </button>
+
+                                    {showWelcomeTranslation && (
+                                        <p>
+                                            Welcome to my kingdom, {userName || "Time Traveller"}.
+                                            What would you like to know about me?
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+
+                        </div>
                     </div>
-                </div>
-                ))}      
+
+                ))}
+      
 
 
                 
@@ -557,27 +595,6 @@ function declineQuiz() {
                                     : "Next Question"}
                             </button>
                         )}
-
-                    </div>
-                )}
-
-                {/* Display the final quiz result */}
-                {quizFinished && (
-                    <div className="quiz-container quiz-result">
-
-                        <h3>Royal Challenge Completed!</h3>
-
-                        <p>
-                            You scored {quizScore} out of {quizData.questions.length}.
-                        </p>
-
-                        <p>
-                            {quizScore === 5
-                                ? "Magnificent! You have impressed the Queen of Egypt!"
-                                : quizScore >= 3
-                                ? "Well done, stranger! You know quite a bit about my kingdom."
-                                : "You have much to learn about my kingdom, stranger!"}
-                        </p>
 
                     </div>
                 )}

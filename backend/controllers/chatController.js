@@ -2,6 +2,7 @@ import { getAnswer } from "../services/chatService.js";
 
 export function sendMessage(req, res) {
     const message = req.body.message;
+    const userName = req.body.userName;
     console.log("Question received:", message);
 
     if (!message || message.trim() === "") {
@@ -12,7 +13,7 @@ export function sendMessage(req, res) {
     }
 
     
-    const result = getAnswer(message);
+    const result = getAnswer(message, userName);
     console.log("Chatbot result:", result);
     
     res.json({

@@ -41,6 +41,14 @@ export const quizData = JSON.parse(
 const cleopatraBot = createBot(knowledgeBase);
 
 // Get an answer when the user sends a message.
-export function getAnswer(message) {
-    return cleopatraBot.reply(message);
+export function getAnswer(message, userName) {
+    const result = cleopatraBot.reply(message);
+
+        if (result.text) {
+        result.text = result.text.replaceAll("{name}", userName || "traveller");
+    }
+
+    return result;
 }
+ 
+

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: frontend/src/pages/TimeLine.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: frontend/src/pages/TimeLine.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>
+/**
+ * @fileoverview Interactive timeline showing important events
+ * in Cleopatra VII's life.
+ * @module frontend/pages/TimeLine
+ */
+
+import { useState } from "react";
+import "./TimeLine.css";
+
+/**
+ * Cleopatra's important historical events.
+ * Each event contains its year, title and description.
+ *
+ * @type {Array&lt;{year: string, title: string, description: string}>}
+ */
+const events = [
+    {
+        year: "69 BC",
+        title: "Cleopatra is Born",
+        description:
+            "Cleopatra VII is born in Alexandria, Egypt. She belongs to the Ptolemaic royal family and is the daughter of King Ptolemy XII."
+    },
+    {
+        year: "51 BC",
+        title: "Becomes Queen of Egypt",
+        description:
+            "After her father's death, Cleopatra becomes ruler alongside her younger brother Ptolemy XIII. She is around 18 years old."
+    },
+    {
+        year: "48 BC",
+        title: "Meets Julius Caesar",
+        description:
+            "After being forced out of power by her brother's supporters, Cleopatra meets Julius Caesar in Alexandria and gains his support."
+    },
+    {
+        year: "47 BC",
+        title: "Birth of Caesarion",
+        description:
+            "Cleopatra gives birth to Ptolemy XV Caesarion, her son with Julius Caesar. She returns to the throne with Roman support."
+    },
+    {
+        year: "46 BC",
+        title: "Cleopatra Visits Rome",
+        description:
+            "Cleopatra travels to Rome and stays as a guest of Julius Caesar. Her presence shows the important political connection between Egypt and Rome."
+    },
+    {
+        year: "44 BC",
+        title: "Caesar Is Assassinated",
+        description:
+            "Julius Caesar is assassinated in Rome. Cleopatra returns to Egypt, where she continues to protect her position as queen."
+    },
+    {
+        year: "41 BC",
+        title: "Meets Mark Antony",
+        description:
+            "Cleopatra meets the Roman leader Mark Antony in Tarsus. They develop a close relationship and form a political alliance."
+    },
+    {
+        year: "40 BC",
+        title: "Birth of the Twins",
+        description:
+            "Cleopatra gives birth to twins, Alexander Helios and Cleopatra Selene, her children with Mark Antony."
+    },
+    {
+        year: "37 BC",
+        title: "Antony and Cleopatra Reunite",
+        description:
+            "Cleopatra and Antony reunite in the East. Their political alliance becomes stronger, and Antony grants her control over additional territories."
+    },
+    {
+        year: "36 BC",
+        title: "Birth of Ptolemy Philadelphus",
+        description:
+            "Cleopatra and Mark Antony welcome their third child together, Ptolemy Philadelphus."
+    },
+    {
+        year: "34 BC",
+        title: "Donations of Alexandria",
+        description:
+            "Antony holds a ceremony in Alexandria and announces new territories for Cleopatra and their children, strengthening their royal claims."
+    },
+    {
+        year: "31 BC",
+        title: "Battle of Actium",
+        description:
+            "The forces of Cleopatra and Antony are defeated by Octavian at the Battle of Actium. Their power and control over the eastern Mediterranean begin to collapse."
+    },
+    {
+        year: "30 BC",
+        title: "The End of Cleopatra's Reign",
+        description:
+            "After Octavian takes Alexandria, Mark Antony and Cleopatra die. Egypt becomes a province of the Roman Empire, ending the Ptolemaic dynasty."
+    }
+];
+
+/**
+ * Timeline page component.
+ * Allows visitors to select historical events and view their descriptions.
+ *
+ * @returns {JSX.Element} The interactive timeline interface.
+ */
+function Timeline() {
+
+    const [selectedEvent, setSelectedEvent] = useState(null);
+
+    return (
+        &lt;main className="timeline-page">
+
+            &lt;h1 className="timeline-title">
+                Cleopatra's Timeline
+            &lt;/h1>
+
+            &lt;p className="timeline-subtitle">
+                Discover the important moments of my life
+            &lt;/p>
+
+            &lt;section className="timeline-container">
+
+                &lt;div className="timeline-line">&lt;/div>
+
+                {events.map((event, index) => (
+
+                    &lt;div
+                        className={`timeline-event ${
+                            index % 2 === 0 ? "left-event" : "right-event"
+                        }`}
+                        key={event.year}
+                    >
+
+                        {/* Event information */}
+                        &lt;div className="timeline-event-content">
+
+                            &lt;h2>{event.year}&lt;/h2>
+
+                            &lt;h3>{event.title}&lt;/h3>
+
+                            {selectedEvent === index &amp;&amp; (
+                                &lt;p className="timeline-description">
+                                    {event.description}
+                                &lt;/p>
+                            )}
+
+                        &lt;/div>
+
+                        {/* Clickable timeline circle */}
+                        &lt;button
+                            className={`timeline-circle ${
+                                selectedEvent === index ? "selected" : ""
+                            }`}
+                            onClick={() =>
+                                setSelectedEvent(
+                                    selectedEvent === index ? null : index
+                                )
+                            }
+                            aria-label={`Show details about ${event.title}`}
+                        />
+
+                    &lt;/div>
+
+                ))}
+
+            &lt;/section>
+
+        &lt;/main>
+    );
+}
+
+export default Timeline;
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-backend_controllers_chatController.html">backend/controllers/chatController</a></li><li><a href="module-backend_routes_chatRoutes.html">backend/routes/chatRoutes</a></li><li><a href="module-backend_routes_quizRoutes.html">backend/routes/quizRoutes</a></li><li><a href="module-backend_server.html">backend/server</a></li><li><a href="module-backend_services_chatService.html">backend/services/chatService</a></li><li><a href="module-backend_services_chatbot.html">backend/services/chatbot</a></li><li><a href="module-backend_services_quizService.html">backend/services/quizService</a></li><li><a href="module-frontend_App.html">frontend/App</a></li><li><a href="module-frontend_components_ChatInput.html">frontend/components/ChatInput</a></li><li><a href="module-frontend_components_ChatMessage.html">frontend/components/ChatMessage</a></li><li><a href="module-frontend_components_Header.html">frontend/components/Header</a></li><li><a href="module-frontend_components_Navbar.html">frontend/components/Navbar</a></li><li><a href="module-frontend_main.html">frontend/main</a></li><li><a href="module-frontend_pages_Chatbot.html">frontend/pages/Chatbot</a></li><li><a href="module-frontend_pages_Ending.html">frontend/pages/Ending</a></li><li><a href="module-frontend_pages_Introduction.html">frontend/pages/Introduction</a></li><li><a href="module-frontend_pages_MainMenu.html">frontend/pages/MainMenu</a></li><li><a href="module-frontend_pages_TimeLine.html">frontend/pages/TimeLine</a></li><li><a href="module-frontend_pages_TimeTravel.html">frontend/pages/TimeTravel</a></li><li><a href="module-frontend_pages_Welcome.html">frontend/pages/Welcome</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 10 2026 17:36:02 GMT+0000 (Greenwich Mean Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

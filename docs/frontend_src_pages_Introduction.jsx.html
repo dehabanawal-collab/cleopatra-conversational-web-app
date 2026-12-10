@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: frontend/src/pages/Introduction.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: frontend/src/pages/Introduction.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>
+/**
+ * @fileoverview Introduction page where visitors enter their name
+ * before continuing into Cleopatra's kingdom.
+ * @module frontend/pages/Introduction
+ */
+
+import { useState } from "react";
+import "../App.css";
+
+/**
+ * Introduction page component.
+ *
+ * @param {Object} props - Component properties.
+ * @param {Function} props.onContinue - Function called with the visitor's name.
+ * @param {Function} props.onBack - Function to return to the previous page.
+ * @returns {JSX.Element} The introduction page interface.
+ */
+function Introduction({ onContinue, onBack }) {
+
+    const [name, setName] = useState("");
+
+    /**
+     * Handles form submission and checks that the visitor entered a name.
+     *
+     * @param {React.FormEvent&lt;HTMLFormElement>} event - Form submission event.
+     * @returns {void}
+     */
+    function handleContinue(event) {
+        event.preventDefault();
+
+        const visitorName = name.trim();
+        if (visitorName == "") {
+            return;
+        }
+
+        onContinue(visitorName);
+    }
+
+    return (
+        &lt;main className="introduction-page">
+
+            {/* Back button */}
+            &lt;button className="back-button" onClick={onBack}>
+                ← Back
+            &lt;/button>
+
+            {/* Page Heading */}
+            &lt;header className="introduction-header">
+                ⚱ CLEOPATRA ⚱
+            &lt;/header>
+
+            {/* Intro panel */}
+            &lt;section className="introduction-panel">
+
+                &lt;h2>Step Into History&lt;/h2>
+
+                &lt;div className="cleopatra-message">
+
+                    &lt;p>
+                        Welcome, &lt;strong>{name.trim() || "Time Traveller"}&lt;/strong>
+                    &lt;/p>
+
+                    &lt;p>
+                        The sands of time have brought you to my kingdom,
+                        Ancient Egypt, during my reign as Queen.
+                    &lt;/p>
+
+                    &lt;p>
+                        You are no longer just a visitor from another time.
+                        You are about to become part of my story..
+                    &lt;/p>
+
+                    &lt;p>
+                        Explore my world, uncover the secrets of my reign,
+                        discover the people who shaped my life and learn
+                        about the history of my kingdom.
+                    &lt;/p>
+
+                    &lt;p>
+                        But first, tell me... what shall I call you?
+                    &lt;/p>
+                &lt;/div>
+
+                {/* User enters their name */}
+                &lt;form onSubmit={handleContinue}>
+                    &lt;input
+                        className="name-input"
+                        type="text"
+                        placeholder="Enter your name time traveller...."
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        maxLength={20}
+                        // Make the name required
+                        required
+                    />
+
+                    {/* The continue button to move to the next page */}
+                    &lt;button
+                        type="submit"
+                        className="continue-button"
+                    >
+                        Enter My Kingdom →
+                    &lt;/button>
+                &lt;/form>
+
+            &lt;/section>
+        &lt;/main>
+    );
+}
+
+export default Introduction;
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-backend_controllers_chatController.html">backend/controllers/chatController</a></li><li><a href="module-backend_routes_chatRoutes.html">backend/routes/chatRoutes</a></li><li><a href="module-backend_routes_quizRoutes.html">backend/routes/quizRoutes</a></li><li><a href="module-backend_server.html">backend/server</a></li><li><a href="module-backend_services_chatService.html">backend/services/chatService</a></li><li><a href="module-backend_services_chatbot.html">backend/services/chatbot</a></li><li><a href="module-backend_services_quizService.html">backend/services/quizService</a></li><li><a href="module-frontend_App.html">frontend/App</a></li><li><a href="module-frontend_components_ChatInput.html">frontend/components/ChatInput</a></li><li><a href="module-frontend_components_ChatMessage.html">frontend/components/ChatMessage</a></li><li><a href="module-frontend_components_Header.html">frontend/components/Header</a></li><li><a href="module-frontend_components_Navbar.html">frontend/components/Navbar</a></li><li><a href="module-frontend_main.html">frontend/main</a></li><li><a href="module-frontend_pages_Chatbot.html">frontend/pages/Chatbot</a></li><li><a href="module-frontend_pages_Ending.html">frontend/pages/Ending</a></li><li><a href="module-frontend_pages_Introduction.html">frontend/pages/Introduction</a></li><li><a href="module-frontend_pages_MainMenu.html">frontend/pages/MainMenu</a></li><li><a href="module-frontend_pages_TimeLine.html">frontend/pages/TimeLine</a></li><li><a href="module-frontend_pages_TimeTravel.html">frontend/pages/TimeTravel</a></li><li><a href="module-frontend_pages_Welcome.html">frontend/pages/Welcome</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 10 2026 17:36:02 GMT+0000 (Greenwich Mean Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

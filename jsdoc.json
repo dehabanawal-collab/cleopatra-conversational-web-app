@@ -1,0 +1,20 @@
+{
+  "source": {
+    "include": [
+      "frontend/src",
+      "backend/controllers",
+      "backend/routes",
+      "backend/services",
+      "backend/server.js"
+    ],
+    "includePattern": ".+\\.js(doc|x)?$"
+  },
+  "plugins": [
+    "plugins/markdown"
+  ],
+  "opts": {
+    "destination": "./docs/",
+    "recurse": true,
+    "readme": "README.md"
+  }
+}

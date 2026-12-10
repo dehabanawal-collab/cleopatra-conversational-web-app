@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: backend/services/chatbot.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: backend/services/chatbot.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>
+/**
+ * @module backend/services/chatbot
+ * @description Contains the chatbot matching system. It processes user
+ * questions, compares them with the JSON knowledge base and selects
+ * appropriate responses.
+ */
+
+/**
+ * Creates a chatbot using the supplied knowledge base.
+ *
+ * The chatbot normalises questions, recognises similar words,
+ * calculates intent scores and selects suitable responses.
+ *
+ * @param {Object} data - Chatbot knowledge base containing intents,
+ * response rules, synonyms, stop words and personality settings.
+ * @returns {Object} An object containing the reply and rank functions.
+ */
+export function createBot(data) {
+    const rules = data.responseRules || {};
+    const stop = new Set(data.stopWords || []);
+    const synonyms = data.synonyms || {};
+
+    let lastIntent = null;
+    const lastAnswer = {};
+
+    /**
+     * Converts text to lowercase, removes unnecessary characters
+     * and replaces words using the JSON synonyms.
+     *
+     * @param {string} text - Text to normalise.
+     * @returns {string} The cleaned and normalised text.
+     */
+    function normalise(text) {
+        return String(text || "")
+            .toLowerCase()
+            .replace(/['â€™]s\b/g, "")
+            .replace(/[^a-z0-9\s]/g, " ")
+            .split(/\s+/)
+            .filter(Boolean)
+            .map(word => Object.hasOwn(synonyms, word) ? synonyms[word] : word)
+            .join(" ");
+    }
+
+    /**
+     * Removes stop words to keep the most useful words for matching.
+     *
+     * @param {string} clean - Normalised text.
+     * @returns {string[]} An array of useful words.
+     */
+    function tokens(clean) {
+        const all = clean.split(" ").filter(Boolean);
+        const useful = all.filter(word => !stop.has(word));
+
+        return useful.length ? useful : all;
+    }
+
+    /**
+     * Calculates the edit distance between two words.
+     * This helps recognise spelling mistakes.
+     *
+     * @param {string} a - First word.
+     * @param {string} b - Second word.
+     * @returns {number} The minimum number of edits required.
+     */
+    function distance(a, b) {
+        let previous = Array.from(
+            { length: b.length + 1 },
+            (_, index) => index
+        );
+
+        for (let i = 1; i &lt;= a.length; i++) {
+            const current = [i];
+
+            for (let j = 1; j &lt;= b.length; j++) {
+                current[j] = Math.min(
+                    previous[j] + 1,
+                    current[j - 1] + 1,
+                    previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+                );
+            }
+
+            previous = current;
+        }
+
+        return previous[b.length];
+    }
+
+    /**
+     * Checks whether two words are equal, simple plurals
+     * or close enough to account for small spelling mistakes.
+     *
+     * @param {string} a - First word.
+     * @param {string} b - Second word.
+     * @returns {boolean} True if the words are considered similar.
+     */
+    function sameWord(a, b) {
+        if (a === b || a + "s" === b || b + "s" === a) {
+            return true;
+        }
+
+        const shortest = Math.min(a.length, b.length);
+
+        if (shortest &lt; 5) {
+            return false;
+        }
+
+        return distance(a, b) &lt;= (shortest >= 8 ? 2 : 1);
+    }
+
+    /**
+     * Checks whether a complete phrase appears in the cleaned text.
+     *
+     * @param {string} clean - Normalised text.
+     * @param {string} phrase - Phrase to search for.
+     * @returns {boolean} True if the phrase is found.
+     */
+    function hasPhrase(clean, phrase) {
+        return ` ${clean} `.includes(` ${phrase} `);
+    }
+
+    /**
+     * Compares two word lists and calculates their similarity.
+     *
+     * @param {string[]} a - First list of words.
+     * @param {string[]} b - Second list of words.
+     * @returns {number} Similarity score between 0 and 1.
+     */
+    function similarity(a, b) {
+        const unused = [...b];
+        let hits = 0;
+
+        for (const word of a) {
+            const index = unused.findIndex(other => sameWord(word, other));
+
+            if (index !== -1) {
+                hits++;
+                unused.splice(index, 1);
+            }
+        }
+
+        return (2 * hits) / (a.length + b.length);
+    }
+
+    /**
+     * Calculates a score based on matching intent keywords.
+     *
+     * @param {string} clean - Normalised user question.
+     * @param {string[]} words - Useful words from the question.
+     * @param {string[]} keywords - Keywords belonging to an intent.
+     * @returns {number} Keyword matching score between 0 and 1.
+     */
+    function keywordScore(clean, words, keywords) {
+        let total = 0;
+
+        for (const keyword of keywords || []) {
+            const cleanKeyword = normalise(keyword);
+
+            if (cleanKeyword.includes(" ")) {
+                if (hasPhrase(clean, cleanKeyword)) {
+                    total += 1.5;
+                }
+            } else if (words.some(word => sameWord(word, cleanKeyword))) {
+                total += 1;
+            }
+        }
+
+        return Math.min(total / 1.5, 1);
+    }
+
+    /**
+     * Ranks the knowledge-base intents according to how closely
+     * their examples and keywords match the user's question.
+     *
+     * @param {string} question - User's question.
+     * @returns {Object[]} Intents sorted from highest to lowest score.
+     */
+    function rank(question) {
+        const clean = normalise(question);
+        const words = tokens(clean);
+
+        return (data.intents || []).map(intent => {
+            let exampleScore = 0;
+            let exact = false;
+
+            for (const sample of intent.examples || []) {
+                const cleanSample = normalise(sample);
+
+                if (cleanSample === clean) {
+                    exact = true;
+                }
+
+                exampleScore = Math.max(
+                    exampleScore,
+                    similarity(words, tokens(cleanSample))
+                );
+            }
+
+            const keywords = keywordScore(
+                clean,
+                words,
+                intent.keywords || []
+            );
+
+            const weights = rules.weights || {
+                example: 0.65,
+                keyword: 0.35
+            };
+
+            const combined =
+                (weights.example ?? 0.65) * exampleScore +
+                (weights.keyword ?? 0.35) * keywords;
+
+            const score = exact
+                ? 2
+                : Math.max(
+                    combined,
+                    0.8 * exampleScore,
+                    0.7 * keywords
+                ) + 0.1 * combined;
+
+            return { intent, score };
+        }).sort((a, b) => b.score - a.score);
+    }
+
+    /**
+     * Selects a random item from a list.
+     * When enabled, avoids repeating the previous answer for the same key.
+     *
+     * @param {Array} list - Available response options.
+     * @param {string} key - Key used to track the previous selection.
+     * @returns {*} Selected item, or null if the list is empty.
+     */
+    function pick(list, key) {
+        if (!Array.isArray(list) || list.length === 0) {
+            return null;
+        }
+
+        let options = list;
+
+        if (rules.avoidRepeatingAnswers &amp;&amp; list.length > 1) {
+            options = list.filter(item => item !== lastAnswer[key]);
+        }
+
+        const choice = options[
+            Math.floor(Math.random() * options.length)
+        ];
+
+        lastAnswer[key] = choice;
+
+        return choice;
+    }
+
+    /**
+     * Processes a user message and generates Cleopatra's response.
+     *
+     * Handles special rules, follow-up questions, intent matching,
+     * clarification requests and additional media or links.
+     *
+     * @param {string} input - Message entered by the user.
+     * @returns {Object} Response containing text, intent, score
+     * and any additional media or link information.
+     */
+    function reply(input) {
+        const result = (text, intent = null, score = 0, extra = {}) => ({
+            text: text ?? "I have no answer for that question. Ask me about my life or my kingdom.",
+            intent,
+            score,
+            ...extra
+        });
+
+        const raw = String(input || "").trim();
+        const clean = normalise(raw);
+
+        if (!clean) {
+            return result(rules.emptyInput || "Please enter a question.");
+        }
+
+        // Check special rules before matching normal questions.
+        const specialRules = [...(rules.specialRules || [])]
+            .sort((a, b) => a.priority - b.priority);
+
+        for (const rule of specialRules) {
+            const match = (rule.patterns || []).find(pattern =>
+                hasPhrase(clean, normalise(pattern))
+            );
+
+            if (match) {
+                lastIntent = null;
+
+                return result(
+                    (rule.response || "").replace("{match}", match),
+                    rule.id,
+                    1
+                );
+            }
+        }
+
+        if (raw.length > (rules.maxInputLength ?? 300)) {
+            return result(rules.tooLong || "Please ask me a shorter question.");
+        }
+
+        // Handle follow-up questions such as "tell me more".
+        const followUpPhrases = rules.followUpPhrases || [];
+
+        if (followUpPhrases.some(phrase => normalise(phrase) === clean)) {
+            if (!lastIntent) {
+                return result(rules.noTopic || "Please name a subject first.");
+            }
+
+            const extra = lastIntent.more;
+            const id = lastIntent.id;
+
+            lastIntent = { id };
+
+            return result(extra || rules.noMore || "I have told you what I can about that.", id, 1);
+        }
+
+        // Match the question against the JSON intents.
+        const ranked = rank(raw);
+        const best = ranked[0];
+        const second = ranked[1];
+
+        if (!best || best.score &lt; (rules.minScore ?? 0.2)) {
+            lastIntent = null;
+
+            return result(
+                pick(rules.fallback, "fallback") ||
+                "That is beyond my royal knowledge. Ask me about my life, my reign or Egypt."
+            );
+        }
+
+        // Ask the user to clarify if two topics have similar scores.
+        if (
+            second &amp;&amp;
+            second.score >= (rules.minScore ?? 0.2) &amp;&amp;
+            best.score - second.score &lt; (rules.ambiguityMargin ?? 0.05)
+        ) {
+            lastIntent = null;
+
+            const clarification = (rules.clarify || "Do you ask about {a} or {b}?")
+                .replace("{a}", best.intent.topic || best.intent.id)
+                .replace("{b}", second.intent.topic || second.intent.id);
+
+            return result(clarification, "clarify", best.score);
+        }
+
+        // Save the matched intent for possible follow-up questions.
+        lastIntent = best.intent;
+
+        let answer = pick(best.intent.answers, best.intent.id);
+
+        // Add a personality flourish to some answers.
+        const style = data.personality || {};
+        const smallTalk = [
+            "greeting",
+            "how_are_you",
+            "compliment",
+            "insult",
+            "help",
+            "thanks",
+            "goodbye",
+            "death"
+        ];
+
+        if (
+            !smallTalk.includes(best.intent.id) &amp;&amp;
+            Array.isArray(style.flourishes) &amp;&amp;
+            style.flourishes.length > 0 &amp;&amp;
+            Math.random() &lt; (style.flourishChance || 0)
+        ) {
+            answer = `${pick(style.flourishes, "flourish")} ${answer || ""}`.trim();
+        }
+
+        // Extra content to send to the frontend when needed.
+        const extra = {};
+
+        // Automatically send the movie poster whenever the movie topic is matched.
+        if (best.intent.id === "elizabeth_taylor_movie") {
+
+            // If the user only asks for the poster, send no text.
+            const posterOnlyWords = ["poster", "image", "picture", "show me"];
+
+            const asksForPosterOnly = posterOnlyWords.some(word =>
+                hasPhrase(clean, word)
+            );
+
+            console.log("MOVIE POSTER DATA:", best.intent.media);
+            extra.media = best.intent.media;
+
+            if (asksForPosterOnly) {
+                answer = "";
+            }
+        }
+
+        // Send the Spotify link when the user asks about ancient Egyptian music.
+        if (best.intent.id === "ancient_egyptian_music") {
+            extra.link = best.intent.link;
+        }
+
+        return result(answer, best.intent.id, best.score, extra);
+    }
+
+    return { reply, rank };
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-backend_controllers_chatController.html">backend/controllers/chatController</a></li><li><a href="module-backend_routes_chatRoutes.html">backend/routes/chatRoutes</a></li><li><a href="module-backend_routes_quizRoutes.html">backend/routes/quizRoutes</a></li><li><a href="module-backend_server.html">backend/server</a></li><li><a href="module-backend_services_chatService.html">backend/services/chatService</a></li><li><a href="module-backend_services_chatbot.html">backend/services/chatbot</a></li><li><a href="module-backend_services_quizService.html">backend/services/quizService</a></li><li><a href="module-frontend_App.html">frontend/App</a></li><li><a href="module-frontend_components_ChatInput.html">frontend/components/ChatInput</a></li><li><a href="module-frontend_components_ChatMessage.html">frontend/components/ChatMessage</a></li><li><a href="module-frontend_components_Header.html">frontend/components/Header</a></li><li><a href="module-frontend_components_Navbar.html">frontend/components/Navbar</a></li><li><a href="module-frontend_main.html">frontend/main</a></li><li><a href="module-frontend_pages_Chatbot.html">frontend/pages/Chatbot</a></li><li><a href="module-frontend_pages_Ending.html">frontend/pages/Ending</a></li><li><a href="module-frontend_pages_Introduction.html">frontend/pages/Introduction</a></li><li><a href="module-frontend_pages_MainMenu.html">frontend/pages/MainMenu</a></li><li><a href="module-frontend_pages_TimeLine.html">frontend/pages/TimeLine</a></li><li><a href="module-frontend_pages_TimeTravel.html">frontend/pages/TimeTravel</a></li><li><a href="module-frontend_pages_Welcome.html">frontend/pages/Welcome</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 10 2026 17:36:02 GMT+0000 (Greenwich Mean Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

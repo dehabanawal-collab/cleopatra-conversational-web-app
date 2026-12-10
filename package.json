@@ -1,0 +1,14 @@
+
+{
+  "name": "cleopatra-conversational-web-app",
+  "version": "1.0.0",
+  "description": "An interactive conversational web application about Cleopatra.",
+  "type": "module",
+  "scripts": {
+    "docs": "jsdoc -c jsdoc.json"
+  },
+  "devDependencies": {
+    "jsdoc": "^4.0.0"
+  }
+}
+

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: frontend/src/App.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: frontend/src/App.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>
+
+/**
+ * @fileoverview Main application component.
+ * Controls navigation between the different pages
+ * and stores the visitor's name.
+ * @module frontend/App
+ */
+
+import { useState } from "react";
+
+// Import the different pages of the application.
+import Welcome from "./pages/Welcome";
+import TimeTravel from "./pages/TimeTravel";
+import Introduction from "./pages/Introduction";
+import MainMenu from "./pages/MainMenu";
+import Chatbot from "./pages/Chatbot";
+import Ending from "./pages/Ending";
+import Timeline from "./pages/TimeLine";
+
+// Import the navigation bar.
+import Navbar from "./components/Navbar";
+
+/**
+ * Main application component.
+ * Manages the current page and visitor information.
+ *
+ * @returns {JSX.Element} The page currently displayed.
+ */
+function App() {
+
+    // Controls which screen the user sees.
+    const [currentPage, setCurrentPage] = useState("welcome");
+
+    // Stores the visitor's name.
+    const [name, setVisitorName] = useState("");
+
+    /**
+     * Handles navigation between the main pages.
+     * Clears the visitor's name when starting a new adventure.
+     *
+     * @param {string} page - The page to navigate to.
+     */
+    function handleNavigation(page) {
+
+        // Clear the name when starting a new adventure.
+        if (page === "welcome") {
+            setVisitorName("");
+        }
+
+        setCurrentPage(page);
+    }
+
+    // Display the welcome page.
+    if (currentPage === "welcome") {
+        return (
+            &lt;Welcome
+                onStart={() => setCurrentPage("timeTravel")}
+            />
+        );
+    }
+
+    // Display the time-travel video.
+    if (currentPage === "timeTravel") {
+        return (
+            &lt;TimeTravel
+                onSkip={() => setCurrentPage("introduction")}
+            />
+        );
+    }
+
+    // Display the introduction page.
+    if (currentPage === "introduction") {
+        return (
+            &lt;Introduction
+                onBack={() => setCurrentPage("welcome")}
+                onContinue={(visitorName) => {
+                    setVisitorName(visitorName);
+                    setCurrentPage("mainMenu");
+                }}
+            />
+        );
+    }
+
+    // Display the main menu.
+    if (currentPage === "mainMenu") {
+        return (
+            &lt;>
+                &lt;Navbar
+                    activePage="mainMenu"
+                    onNavigate={setCurrentPage}
+                />
+
+                &lt;MainMenu
+                    userName={name}
+                    onNavigate={setCurrentPage}
+                />
+            &lt;/>
+        );
+    }
+
+    // Display the timeline page.
+    if (currentPage === "timeline") {
+        return (
+            &lt;>
+                &lt;Navbar
+                    activePage="timeline"
+                    onNavigate={setCurrentPage}
+                />
+
+                &lt;Timeline />
+            &lt;/>
+        );
+    }
+
+    // Display the ending page.
+    if (currentPage === "ending") {
+        return (
+            &lt;>
+                &lt;Navbar
+                    activePage="ending"
+                    onNavigate={handleNavigation}
+                />
+
+                &lt;Ending
+                    userName={name}
+                    onRestart={() => handleNavigation("welcome")}
+                />
+            &lt;/>
+        );
+    }
+
+    // Display the chatbot page.
+    return (
+        &lt;Chatbot
+            userName={name}
+            onBack={() => setCurrentPage("mainMenu")}
+        />
+    );
+}
+
+export default App;
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-backend_controllers_chatController.html">backend/controllers/chatController</a></li><li><a href="module-backend_routes_chatRoutes.html">backend/routes/chatRoutes</a></li><li><a href="module-backend_routes_quizRoutes.html">backend/routes/quizRoutes</a></li><li><a href="module-backend_server.html">backend/server</a></li><li><a href="module-backend_services_chatService.html">backend/services/chatService</a></li><li><a href="module-backend_services_chatbot.html">backend/services/chatbot</a></li><li><a href="module-backend_services_quizService.html">backend/services/quizService</a></li><li><a href="module-frontend_App.html">frontend/App</a></li><li><a href="module-frontend_components_ChatInput.html">frontend/components/ChatInput</a></li><li><a href="module-frontend_components_ChatMessage.html">frontend/components/ChatMessage</a></li><li><a href="module-frontend_components_Header.html">frontend/components/Header</a></li><li><a href="module-frontend_components_Navbar.html">frontend/components/Navbar</a></li><li><a href="module-frontend_main.html">frontend/main</a></li><li><a href="module-frontend_pages_Chatbot.html">frontend/pages/Chatbot</a></li><li><a href="module-frontend_pages_Ending.html">frontend/pages/Ending</a></li><li><a href="module-frontend_pages_Introduction.html">frontend/pages/Introduction</a></li><li><a href="module-frontend_pages_MainMenu.html">frontend/pages/MainMenu</a></li><li><a href="module-frontend_pages_TimeLine.html">frontend/pages/TimeLine</a></li><li><a href="module-frontend_pages_TimeTravel.html">frontend/pages/TimeTravel</a></li><li><a href="module-frontend_pages_Welcome.html">frontend/pages/Welcome</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 10 2026 17:36:02 GMT+0000 (Greenwich Mean Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

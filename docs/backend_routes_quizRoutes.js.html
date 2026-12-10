@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: backend/routes/quizRoutes.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: backend/routes/quizRoutes.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>
+/**
+ * @module backend/routes/quizRoutes
+ * @description Defines the API routes for starting a quiz
+ * and checking users' answers.
+ */
+
+import express from "express";
+import {
+    getRandomCategory,
+    getQuizQuestions,
+    checkAnswer
+} from "../services/quizService.js";
+
+// Create an Express router for quiz requests.
+const router = express.Router();
+
+/**
+ * Starts a new quiz using a randomly selected category.
+ *
+ * Returns the category information and its questions
+ * to the frontend.
+ *
+ * @name GET /start
+ * @function
+ * @memberof module:backend/routes/quizRoutes
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
+router.get("/start", (req, res) => {
+    const category = getRandomCategory();
+
+    res.json({
+        categoryId: category.id,
+        categoryName: category.name,
+        description: category.description,
+        questions: category.questions
+    });
+});
+
+/**
+ * Checks whether the user's selected answer is correct.
+ *
+ * Validates the quiz category, question ID and selected answer
+ * before checking the answer.
+ *
+ * @name POST /answer
+ * @function
+ * @memberof module:backend/routes/quizRoutes
+ * @param {Object} req - Express request object containing
+ * questionId, categoryId and selectedAnswer.
+ * @param {Object} res - Express response object.
+ */
+router.post("/answer", (req, res) => {
+    const { questionId, categoryId, selectedAnswer } = req.body;
+
+    // Retrieve the questions for the selected category.
+    const questions = getQuizQuestions(categoryId);
+
+    // Check whether the quiz category exists.
+    if (!questions) {
+        return res.status(404).json({
+            message: "Quiz category not found."
+        });
+    }
+
+    // Find the requested question.
+    const question = questions.find(
+        item => item.id === questionId
+    );
+
+    // Validate the question and answer format.
+    if (!question || !Number.isInteger(selectedAnswer)) {
+        return res.status(400).json({
+            message: "Invalid question or answer."
+        });
+    }
+
+    // Check that the selected answer is within the available options.
+    if (
+        selectedAnswer &lt; 0 ||
+        selectedAnswer >= question.options.length
+    ) {
+        return res.status(400).json({
+            message: "Invalid answer option."
+        });
+    }
+
+    // Check the selected answer using the quiz service.
+    const isCorrect = checkAnswer(question, selectedAnswer);
+
+    // Return the result and explanation to the frontend.
+    res.json({
+        isCorrect,
+        correctAnswer: question.correctAnswer,
+        explanation: question.explanation
+    });
+});
+
+// Export the quiz router for use in server.js.
+export default router;
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-backend_controllers_chatController.html">backend/controllers/chatController</a></li><li><a href="module-backend_routes_chatRoutes.html">backend/routes/chatRoutes</a></li><li><a href="module-backend_routes_quizRoutes.html">backend/routes/quizRoutes</a></li><li><a href="module-backend_server.html">backend/server</a></li><li><a href="module-backend_services_chatService.html">backend/services/chatService</a></li><li><a href="module-backend_services_chatbot.html">backend/services/chatbot</a></li><li><a href="module-backend_services_quizService.html">backend/services/quizService</a></li><li><a href="module-frontend_App.html">frontend/App</a></li><li><a href="module-frontend_components_ChatInput.html">frontend/components/ChatInput</a></li><li><a href="module-frontend_components_ChatMessage.html">frontend/components/ChatMessage</a></li><li><a href="module-frontend_components_Header.html">frontend/components/Header</a></li><li><a href="module-frontend_components_Navbar.html">frontend/components/Navbar</a></li><li><a href="module-frontend_main.html">frontend/main</a></li><li><a href="module-frontend_pages_Chatbot.html">frontend/pages/Chatbot</a></li><li><a href="module-frontend_pages_Ending.html">frontend/pages/Ending</a></li><li><a href="module-frontend_pages_Introduction.html">frontend/pages/Introduction</a></li><li><a href="module-frontend_pages_MainMenu.html">frontend/pages/MainMenu</a></li><li><a href="module-frontend_pages_TimeLine.html">frontend/pages/TimeLine</a></li><li><a href="module-frontend_pages_TimeTravel.html">frontend/pages/TimeTravel</a></li><li><a href="module-frontend_pages_Welcome.html">frontend/pages/Welcome</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 10 2026 17:36:02 GMT+0000 (Greenwich Mean Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

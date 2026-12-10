@@ -1,7 +1,15 @@
 
+
+/**
+ * @fileoverview Main application component.
+ * Controls navigation between the different pages
+ * and stores the visitor's name.
+ * @module frontend/App
+ */
+
 import { useState } from "react";
 
-// Importing the different pages of the application
+// Import the different pages of the application.
 import Welcome from "./pages/Welcome";
 import TimeTravel from "./pages/TimeTravel";
 import Introduction from "./pages/Introduction";
@@ -9,22 +17,33 @@ import MainMenu from "./pages/MainMenu";
 import Chatbot from "./pages/Chatbot";
 import Ending from "./pages/Ending";
 import Timeline from "./pages/TimeLine";
-// Import navigation bar
+
+// Import the navigation bar.
 import Navbar from "./components/Navbar";
 
-// Main application component
+/**
+ * Main application component.
+ * Manages the current page and visitor information.
+ *
+ * @returns {JSX.Element} The page currently displayed.
+ */
 function App() {
 
-  // Controls which screen the user sees
-  const [currentPage, setCurrentPage] = useState("welcome");
+    // Controls which screen the user sees.
+    const [currentPage, setCurrentPage] = useState("welcome");
 
-// stores the visitor name
-  const[name, setVisitorName]= useState("");
+    // Stores the visitor's name.
+    const [name, setVisitorName] = useState("");
 
-    // Handles navigation between the main pages
+    /**
+     * Handles navigation between the main pages.
+     * Clears the visitor's name when starting a new adventure.
+     *
+     * @param {string} page - The page to navigate to.
+     */
     function handleNavigation(page) {
 
-        // Clear the name when starting a new adventure
+        // Clear the name when starting a new adventure.
         if (page === "welcome") {
             setVisitorName("");
         }
@@ -32,7 +51,7 @@ function App() {
         setCurrentPage(page);
     }
 
-    // Display the welcome page
+    // Display the welcome page.
     if (currentPage === "welcome") {
         return (
             <Welcome
@@ -40,39 +59,30 @@ function App() {
             />
         );
     }
-      
-  // Display the welcome page first
-  if (currentPage === "welcome") {
-    return (
-      <Welcome
-        onStart={() => setCurrentPage("timeTravel")}
-      />
-    );
-  }
 
-  // Display the time-travel video
-  if (currentPage === "timeTravel") {
-    return (
-      <TimeTravel
-        onSkip={() => setCurrentPage("introduction")}
-      />
-    );
-  }
+    // Display the time-travel video.
+    if (currentPage === "timeTravel") {
+        return (
+            <TimeTravel
+                onSkip={() => setCurrentPage("introduction")}
+            />
+        );
+    }
 
-  // display introduction page
-  if (currentPage === "introduction") {
-    return(
-      <Introduction
-        onBack={() => setCurrentPage("welcome")}
-        onContinue={(visitorName) => {
-          setVisitorName(visitorName);
-          setCurrentPage("mainMenu");
-        }}
-      />
-    );
-  }
+    // Display the introduction page.
+    if (currentPage === "introduction") {
+        return (
+            <Introduction
+                onBack={() => setCurrentPage("welcome")}
+                onContinue={(visitorName) => {
+                    setVisitorName(visitorName);
+                    setCurrentPage("mainMenu");
+                }}
+            />
+        );
+    }
 
-   // Display the main menu
+    // Display the main menu.
     if (currentPage === "mainMenu") {
         return (
             <>
@@ -89,7 +99,7 @@ function App() {
         );
     }
 
-    // Timeline page
+    // Display the timeline page.
     if (currentPage === "timeline") {
         return (
             <>
@@ -102,7 +112,8 @@ function App() {
             </>
         );
     }
-        // Display the ending page
+
+    // Display the ending page.
     if (currentPage === "ending") {
         return (
             <>
@@ -119,13 +130,13 @@ function App() {
         );
     }
 
-    // Display the chatbot page
-  return (
-    <Chatbot
-      userName={name}
-      onBack={() => setCurrentPage("mainMenu")}
-    />
-  );
+    // Display the chatbot page.
+    return (
+        <Chatbot
+            userName={name}
+            onBack={() => setCurrentPage("mainMenu")}
+        />
+    );
 }
 
 export default App;

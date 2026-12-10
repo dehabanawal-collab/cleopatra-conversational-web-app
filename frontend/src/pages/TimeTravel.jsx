@@ -1,6 +1,20 @@
 
+/**
+ * @fileoverview Time travel introduction page that plays a video
+ * before taking visitors to the next stage of the Cleopatra experience.
+ * @module frontend/pages/TimeTravel
+ */
+
 import "./TimeTravel.css";
 
+/**
+ * Time travel page component.
+ *
+ * @param {Object} props - Component properties.
+ * @param {Function} props.onSkip - Function called when the video ends
+ * or the visitor clicks the skip button.
+ * @returns {JSX.Element} The time travel page interface.
+ */
 function TimeTravel({ onSkip }) {
   return (
     <div className="time-travel-page">
@@ -45,3 +59,4 @@ function TimeTravel({ onSkip }) {
 }
 
 export default TimeTravel;
+

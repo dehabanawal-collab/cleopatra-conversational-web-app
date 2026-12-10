@@ -1,7 +1,19 @@
+
+/**
+ * @fileoverview Interactive timeline showing important events
+ * in Cleopatra VII's life.
+ * @module frontend/pages/TimeLine
+ */
+
 import { useState } from "react";
 import "./TimeLine.css";
 
-// Cleopatra's important historical events
+/**
+ * Cleopatra's important historical events.
+ * Each event contains its year, title and description.
+ *
+ * @type {Array<{year: string, title: string, description: string}>}
+ */
 const events = [
     {
         year: "69 BC",
@@ -83,7 +95,12 @@ const events = [
     }
 ];
 
-// Timeline page component
+/**
+ * Timeline page component.
+ * Allows visitors to select historical events and view their descriptions.
+ *
+ * @returns {JSX.Element} The interactive timeline interface.
+ */
 function Timeline() {
 
     const [selectedEvent, setSelectedEvent] = useState(null);

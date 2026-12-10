@@ -1,3 +1,10 @@
+
+/**
+ * @fileoverview Loads Cleopatra's knowledge base and quiz data,
+ * combines the chatbot knowledge files, and provides chatbot answers.
+ * @module backend/services/chatService
+ */
+
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -32,7 +39,10 @@ for (const fileName of extraFiles) {
     knowledgeBase.intents.push(...extraKnowledge.intents);
 }
 
-// Load the quiz questions separately.
+/**
+ * Quiz data loaded separately from the chatbot knowledge base.
+ * @type {Object}
+ */
 export const quizData = JSON.parse(
     fs.readFileSync(path.join(dataFolder, "quiz.json"), "utf-8")
 );
@@ -40,15 +50,21 @@ export const quizData = JSON.parse(
 // Create one chatbot using all the knowledge.
 const cleopatraBot = createBot(knowledgeBase);
 
-// Get an answer when the user sends a message.
+/**
+ * Gets a chatbot answer and replaces the name placeholder
+ * with the user's name.
+ *
+ * @param {string} message - The message sent by the user.
+ * @param {string} [userName] - The user's name.
+ * @returns {Object} The chatbot response.
+ */
 export function getAnswer(message, userName) {
     const result = cleopatraBot.reply(message);
 
-        if (result.text) {
+    if (result.text) {
         result.text = result.text.replaceAll("{name}", userName || "traveller");
     }
 
     return result;
 }
- 
 

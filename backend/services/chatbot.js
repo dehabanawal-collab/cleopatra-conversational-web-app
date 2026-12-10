@@ -1,5 +1,21 @@
-/* Cleopatra chatbot: matches questions using the JSON knowledge base. */
 
+/**
+ * @module backend/services/chatbot
+ * @description Contains the chatbot matching system. It processes user
+ * questions, compares them with the JSON knowledge base and selects
+ * appropriate responses.
+ */
+
+/**
+ * Creates a chatbot using the supplied knowledge base.
+ *
+ * The chatbot normalises questions, recognises similar words,
+ * calculates intent scores and selects suitable responses.
+ *
+ * @param {Object} data - Chatbot knowledge base containing intents,
+ * response rules, synonyms, stop words and personality settings.
+ * @returns {Object} An object containing the reply and rank functions.
+ */
 export function createBot(data) {
     const rules = data.responseRules || {};
     const stop = new Set(data.stopWords || []);
@@ -8,11 +24,17 @@ export function createBot(data) {
     let lastIntent = null;
     const lastAnswer = {};
 
-    // Clean the question and replace words using the JSON synonyms.
+    /**
+     * Converts text to lowercase, removes unnecessary characters
+     * and replaces words using the JSON synonyms.
+     *
+     * @param {string} text - Text to normalise.
+     * @returns {string} The cleaned and normalised text.
+     */
     function normalise(text) {
         return String(text || "")
             .toLowerCase()
-            .replace(/['’]s\b/g, "")
+            .replace(/['â€™]s\b/g, "")
             .replace(/[^a-z0-9\s]/g, " ")
             .split(/\s+/)
             .filter(Boolean)
@@ -20,7 +42,12 @@ export function createBot(data) {
             .join(" ");
     }
 
-    // Remove less important words before comparing questions.
+    /**
+     * Removes stop words to keep the most useful words for matching.
+     *
+     * @param {string} clean - Normalised text.
+     * @returns {string[]} An array of useful words.
+     */
     function tokens(clean) {
         const all = clean.split(" ").filter(Boolean);
         const useful = all.filter(word => !stop.has(word));
@@ -28,7 +55,14 @@ export function createBot(data) {
         return useful.length ? useful : all;
     }
 
-    // Calculate how many edits are needed to change one word into another.
+    /**
+     * Calculates the edit distance between two words.
+     * This helps recognise spelling mistakes.
+     *
+     * @param {string} a - First word.
+     * @param {string} b - Second word.
+     * @returns {number} The minimum number of edits required.
+     */
     function distance(a, b) {
         let previous = Array.from(
             { length: b.length + 1 },
@@ -52,7 +86,14 @@ export function createBot(data) {
         return previous[b.length];
     }
 
-    // Allow small spelling mistakes and simple plural differences.
+    /**
+     * Checks whether two words are equal, simple plurals
+     * or close enough to account for small spelling mistakes.
+     *
+     * @param {string} a - First word.
+     * @param {string} b - Second word.
+     * @returns {boolean} True if the words are considered similar.
+     */
     function sameWord(a, b) {
         if (a === b || a + "s" === b || b + "s" === a) {
             return true;
@@ -67,11 +108,24 @@ export function createBot(data) {
         return distance(a, b) <= (shortest >= 8 ? 2 : 1);
     }
 
+    /**
+     * Checks whether a complete phrase appears in the cleaned text.
+     *
+     * @param {string} clean - Normalised text.
+     * @param {string} phrase - Phrase to search for.
+     * @returns {boolean} True if the phrase is found.
+     */
     function hasPhrase(clean, phrase) {
         return ` ${clean} `.includes(` ${phrase} `);
     }
 
-    // Compare two lists of words and return a similarity score.
+    /**
+     * Compares two word lists and calculates their similarity.
+     *
+     * @param {string[]} a - First list of words.
+     * @param {string[]} b - Second list of words.
+     * @returns {number} Similarity score between 0 and 1.
+     */
     function similarity(a, b) {
         const unused = [...b];
         let hits = 0;
@@ -88,7 +142,14 @@ export function createBot(data) {
         return (2 * hits) / (a.length + b.length);
     }
 
-    // Check how many keywords match the user's question.
+    /**
+     * Calculates a score based on matching intent keywords.
+     *
+     * @param {string} clean - Normalised user question.
+     * @param {string[]} words - Useful words from the question.
+     * @param {string[]} keywords - Keywords belonging to an intent.
+     * @returns {number} Keyword matching score between 0 and 1.
+     */
     function keywordScore(clean, words, keywords) {
         let total = 0;
 
@@ -107,7 +168,13 @@ export function createBot(data) {
         return Math.min(total / 1.5, 1);
     }
 
-    // Rank all JSON intents from the best match to the weakest match.
+    /**
+     * Ranks the knowledge-base intents according to how closely
+     * their examples and keywords match the user's question.
+     *
+     * @param {string} question - User's question.
+     * @returns {Object[]} Intents sorted from highest to lowest score.
+     */
     function rank(question) {
         const clean = normalise(question);
         const words = tokens(clean);
@@ -156,7 +223,14 @@ export function createBot(data) {
         }).sort((a, b) => b.score - a.score);
     }
 
-    // Select an answer and avoid repeating the previous answer when possible.
+    /**
+     * Selects a random item from a list.
+     * When enabled, avoids repeating the previous answer for the same key.
+     *
+     * @param {Array} list - Available response options.
+     * @param {string} key - Key used to track the previous selection.
+     * @returns {*} Selected item, or null if the list is empty.
+     */
     function pick(list, key) {
         if (!Array.isArray(list) || list.length === 0) {
             return null;
@@ -177,7 +251,16 @@ export function createBot(data) {
         return choice;
     }
 
-    // Find Cleopatra's response to the user's question.
+    /**
+     * Processes a user message and generates Cleopatra's response.
+     *
+     * Handles special rules, follow-up questions, intent matching,
+     * clarification requests and additional media or links.
+     *
+     * @param {string} input - Message entered by the user.
+     * @returns {Object} Response containing text, intent, score
+     * and any additional media or link information.
+     */
     function reply(input) {
         const result = (text, intent = null, score = 0, extra = {}) => ({
             text: text ?? "I have no answer for that question. Ask me about my life or my kingdom.",
@@ -301,7 +384,7 @@ export function createBot(data) {
             const asksForPosterOnly = posterOnlyWords.some(word =>
                 hasPhrase(clean, word)
             );
-            
+
             console.log("MOVIE POSTER DATA:", best.intent.media);
             extra.media = best.intent.media;
 

@@ -1,9 +1,23 @@
 
+/**
+ * @fileoverview Main Cleopatra chatbot page.
+ * Manages conversations, chatbot responses, mood effects,
+ * welcome messages and the interactive quiz.
+ * @module frontend/pages/Chatbot
+ */
 import { useEffect, useRef, useState } from "react";
 import "../App.css";
 import "./Chatbot.css";
 
-// Chatbot page component
+/**
+ * Main chatbot page component.
+ * Manages the conversation with Cleopatra and the quiz system.
+ *
+ * @param {Object} props - Component properties.
+ * @param {Function} props.onBack - Function to return to the main menu.
+ * @param {string} props.userName - Name of the current visitor.
+ * @returns {JSX.Element} The complete chatbot interface.
+ */
 function Chatbot({ onBack, userName }) {
 
     const [messages, setMessages] = useState([]);
@@ -40,6 +54,12 @@ const lastCleopatraMessage = [...messages]
 
 const currentMood = lastCleopatraMessage?.mood || "normal";
 
+/**
+ * Determines Cleopatra's mood based on the chatbot intent.
+ *
+ * @param {string} intent - The intent detected by the chatbot.
+ * @returns {string} Cleopatra's mood.
+ */
     // Add cleopatra's mood based on the intent of the user's question
     function getCleopatraMood(intent) {
         const moods = {
@@ -118,6 +138,13 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
         }
     }, [showQuizWarning]);
 
+/**
+ * Sends the user's message to the backend and displays Cleopatra's response.
+ * Handles loading states, mood effects and connection errors.
+ *
+ * @param {React.FormEvent<HTMLFormElement>} event - Form submission event.
+ * @returns {Promise<void>} Completes when the response has been processed.
+ */
     // Send the user's message to the backend 
     async function handleSend(event) {
         event.preventDefault();
@@ -209,7 +236,9 @@ const currentMood = lastCleopatraMessage?.mood || "normal";
             setIsTyping(false);
         }
     }
-
+/**
+ * Displays Cleopatra's invitation to participate in the quiz.
+ */
 // Open Cleopatra's quiz invitation
 function handleQuizInvitation() {
 
@@ -227,7 +256,12 @@ function handleQuizInvitation() {
         }
     ]);
 }
-
+/**
+ * Requests a random quiz category and its questions from the backend.
+ * Initialises the quiz states and handles errors.
+ *
+ * @returns {Promise<void>} Completes when the quiz has been initialised.
+ */
 // Start the quiz by requesting a random category from the backend
 async function startQuiz() {
 
@@ -271,6 +305,14 @@ async function startQuiz() {
         setIsTyping(false);
     }
 }
+
+/**
+ * Sends the selected answer to the backend for checking.
+ * Updates the score and displays feedback.
+ *
+ * @param {number} selectedAnswer - Index of the answer selected by the user.
+ * @returns {Promise<void>} Completes when the answer has been checked.
+ */
 // Check the user's selected answer
 async function handleQuizAnswer(selectedAnswer) {
 
@@ -328,7 +370,11 @@ async function handleQuizAnswer(selectedAnswer) {
         setQuizFeedback("I cannot check your answer at the moment. Please try again.");
     }
 }
-     
+    
+/**
+ * Moves to the next quiz question or finishes the quiz.
+ * Displays the final score and Cleopatra's result message.
+ */
 // Move to the next question or finish the quiz
 function handleNextQuestion() {
 
@@ -370,7 +416,10 @@ function handleNextQuestion() {
     }
 }
         
-
+/**
+ * Ends the quiz and resets its states.
+ * Returns the user to the normal conversation.
+ */
 // End the quiz and return to normal conversation
 function endQuiz() {
     setQuizStarted(false);
@@ -383,6 +432,10 @@ function endQuiz() {
     setCurrentQuestion(0);
     setIsTyping(false);
 }
+
+/**
+ * Closes the quiz invitation and displays Cleopatra's response.
+ */
 // Close the quiz invitation
 function declineQuiz() {
 

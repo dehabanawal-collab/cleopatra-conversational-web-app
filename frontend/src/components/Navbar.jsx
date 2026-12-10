@@ -1,10 +1,22 @@
 
+/**
+ * @fileoverview Provides navigation links for the main application pages.
+ * @module frontend/components/Navbar
+ */
+
 import "./Navbar.css";
 
-// Navigation bar for the main application
+/**
+ * Navigation bar for the Cleopatra application.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.activePage - The currently active page.
+ * @param {Function} props.onNavigate - Function called to navigate to another page.
+ * @returns {JSX.Element} The application navigation bar.
+ */
 function Navbar({ activePage, onNavigate }) {
 
-    // Navigation options
+    // Navigation options.
     const navigationItems = [
         { label: "Home", page: "mainMenu" },
         { label: "Timeline", page: "timeline" },

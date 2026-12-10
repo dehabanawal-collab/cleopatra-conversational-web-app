@@ -1,7 +1,20 @@
 
+/**
+ * @fileoverview Final page displayed when visitors return
+ * from their journey through Ancient Egypt.
+ * @module frontend/pages/Ending
+ */
+
 import "./Ending.css";
 
-// Final page after returning from Ancient Egypt
+/**
+ * Ending page component.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.userName - Name of the current visitor.
+ * @param {Function} props.onRestart - Function called to restart the adventure.
+ * @returns {JSX.Element} The final page interface.
+ */
 function Ending({ userName, onRestart }) {
 
     return (
@@ -45,3 +58,4 @@ function Ending({ userName, onRestart }) {
 }
 
 export default Ending;
+

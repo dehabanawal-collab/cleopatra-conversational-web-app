@@ -1,7 +1,20 @@
 
+/**
+ * @fileoverview Main menu page offering visitors access to the timeline
+ * and Cleopatra's chatbot.
+ * @module frontend/pages/MainMenu
+ */
+
 import "./MainMenu.css";
 
-// Main menu shown after the introduction
+/**
+ * Main menu component.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.userName - Name of the current visitor.
+ * @param {Function} props.onNavigate - Function used to navigate to another page.
+ * @returns {JSX.Element} The main menu interface.
+ */
 function MainMenu({ userName, onNavigate }) {
 
     return (

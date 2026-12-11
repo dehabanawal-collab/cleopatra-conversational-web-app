@@ -7,24 +7,38 @@
 
 import { useState } from "react";
 
-/**
- * Chat input component.
- *
- * @param {Object} props - Component properties.
- * @param {Function} props.onSend - Function called when a message is submitted.
- * @param {Function} props.onQuiz - Function called when the quiz button is clicked.
- * @param {boolean} props.disabled - Controls whether the input and buttons are disabled.
- * @returns {JSX.Element} The chat input form and quiz challenge button.
- */
 function ChatInput({ onSend, onQuiz, disabled }) {
-    // Stores the message typed by the user.
     const [message, setMessage] = useState("");
 
+    // Maximum message limits.
+    const MAX_WORDS = 50;
+    const MAX_CHARACTERS = 50;
+
+    // Count the words in the message.
+    const wordCount = message.trim()
+        ? message.trim().split(/\s+/).length
+        : 0;
+
     /**
-     * Handles message submission.
-     * Prevents empty messages and submissions while the input is disabled.
-     *
-     * @param {React.FormEvent<HTMLFormElement>} event - Form submission event.
+     * Updates the message without exceeding the limits.
+     */
+    const handleMessageChange = (event) => {
+        const newMessage = event.target.value;
+
+        const newWordCount = newMessage.trim()
+            ? newMessage.trim().split(/\s+/).length
+            : 0;
+
+        if (
+            newMessage.length <= MAX_CHARACTERS &&
+            newWordCount <= MAX_WORDS
+        ) {
+            setMessage(newMessage);
+        }
+    };
+
+    /**
+     * Sends the message to Cleopatra.
      */
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -52,7 +66,8 @@ function ChatInput({ onSend, onQuiz, disabled }) {
                 <input
                     type="text"
                     value={message}
-                    onChange={(event) => setMessage(event.target.value)}
+                    onChange={handleMessageChange}
+                    maxLength={MAX_CHARACTERS}
                     placeholder="Type your question..."
                     aria-label="Your message"
                     disabled={disabled}
@@ -67,9 +82,14 @@ function ChatInput({ onSend, onQuiz, disabled }) {
                 </button>
 
             </form>
+
+            <small>
+                {wordCount}/{MAX_WORDS} words |
+                {" "}{message.length}/{MAX_CHARACTERS} characters
+            </small>
+
         </div>
     );
 }
 
 export default ChatInput;
-

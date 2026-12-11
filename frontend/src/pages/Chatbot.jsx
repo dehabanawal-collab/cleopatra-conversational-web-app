@@ -22,6 +22,8 @@ function Chatbot({ onBack, userName }) {
 
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState("");
+    const MAX_WORDS = 50;
+    const MAX_CHARACTERS = 100;
     const [isTyping, setIsTyping] = useState(true);
     const chatConversationRef = useRef(null);
     const [showHearts, setShowHearts] = useState(false);
@@ -38,7 +40,10 @@ function Chatbot({ onBack, userName }) {
     const [quizAnswered, setQuizAnswered] = useState(false);
     const [isQuizLoading, setIsQuizLoading] = useState(false);
     const [showQuizWarning, setShowQuizWarning] = useState(false);
-
+    // Count the words typed by the user.
+    const wordCount = input.trim()
+    ? input.trim().split(/\s+/).length
+    : 0;
      // Cleopatra's avatar images
     const avatarImages = {
         happy: "/images/cleopatra_happy.png",
@@ -707,16 +712,26 @@ function declineQuiz() {
                     type="text"
                     placeholder="Ask Cleopatra a question..."
                     value={input}
+                    maxLength={MAX_CHARACTERS}
                     onChange={(event) => {
                         if (quizStarted) {
                             setShowQuizWarning(true);
                             return;
                         }
 
-                        setShowQuizWarning(false);
-                        setInput(event.target.value);
+                        const newMessage = event.target.value;
+
+                        const newWordCount = newMessage.trim() === ""
+                            ? 0
+                            : newMessage.trim().split(/\s+/).length;
+
+                        if (newWordCount <= MAX_WORDS) {
+                            setShowQuizWarning(false);
+                            setInput(newMessage);
+                        }
                     }}
                     disabled={isTyping}
+                    aria-label="Ask Cleopatra a question"
                 />
 
                 <button
@@ -729,6 +744,9 @@ function declineQuiz() {
                 </button>
             </form>
 
+            <p className="chat-word-counter">
+                {wordCount}/{MAX_WORDS} words
+            </p>
         </main>
     );
 }
